@@ -282,3 +282,74 @@ export function parseBibTeX(raw: string): ParsedReferenceInput[] {
       venue: fields.journal || fields.booktitle || '',
       volume: fields.volume || '',
       issue: fields.number || '',
+      pages: fields.pages || '',
+      publisher: fields.publisher || '',
+      doi: fields.doi || '',
+      url: fields.url || '',
+      tags: fields.keywords
+        ? fields.keywords
+            .split(/[,;]/)
+            .map((k) => k.trim())
+            .filter(Boolean)
+        : [],
+      notes: fields.note || '',
+      abstract: fields.abstract || '',
+    });
+  }
+  return entries;
+}
+
+export function parseRIS(raw: string): ParsedReferenceInput[] {
+  const entries: ParsedReferenceInput[] = [];
+  const lines = raw.split(/\r?\n/);
+  let current: ParsedReferenceInput | null = null;
+  let startPage = '';
+  let endPage = '';
+
+  const flush = () => {
+    if (!current || !current.title) {
+      current = null;
+      startPage = '';
+      endPage = '';
+      return;
+    }
+    if (startPage || endPage) {
+      current.pages = [startPage, endPage].filter(Boolean).join('-');
+    }
+    if (!current.citeKey) {
+      current.citeKey = generateCiteKey(current.authors, current.year, current.title);
+    }
+    entries.push(current);
+    current = null;
+    startPage = '';
+    endPage = '';
+  };
+
+  for (const rawLine of lines) {
+    const match = rawLine.match(/^([A-Z0-9]{2})\s{1,2}-\s?(.*)$/);
+    if (!match) continue;
+    const tag = match[1];
+    const value = match[2].trim();
+
+    if (tag === 'TY') {
+      flush();
+      const map: Record<string, ReferenceRecord['entryType']> = {
+        JOUR: 'article',
+        BOOK: 'book',
+        CONF: 'inproceedings',
+        CPAPER: 'inproceedings',
+        THES: 'thesis',
+        RPRT: 'report',
+      };
+      current = {
+        entryType: map[value.toUpperCase()] || 'misc',
+        citeKey: '',
+        title: '',
+        authors: [],
+        year: '',
+        venue: '',
+        volume: '',
+        issue: '',
+        pages: '',
+        publisher: '',
+        doi: '',
