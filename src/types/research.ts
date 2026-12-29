@@ -132,3 +132,69 @@ export interface LiteratureReviewSection {
   title: string;
   theme: string;
   synthesis: string;
+  order: number;
+  entries: ReviewThemeEntry[];
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface ResearchQuestion {
+  id: string;
+  userId: string;
+  projectId: string;
+  kind: 'question' | 'hypothesis' | 'objective' | 'assumption';
+  statement: string;
+  rationale: string;
+  status: 'open' | 'testing' | 'supported' | 'revised' | 'rejected';
+  linkedPaperIds: string[];
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface MethodologyVariable {
+  name: string;
+  role: 'independent' | 'dependent' | 'control' | 'confounding';
+  measurement: string;
+}
+
+export interface MethodologyPlan {
+  id: string;
+  userId: string;
+  projectId: string;
+  title: string;
+  approach: 'qualitative' | 'quantitative' | 'mixed' | 'theoretical' | 'computational';
+  design: string;
+  sampling: string;
+  variables: MethodologyVariable[];
+  procedures: string[];
+  controls: string;
+  ethicsNotes: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface AttachmentMeta {
+  id: string;
+  originalName: string;
+  storedName: string;
+  mimeType: string;
+  size: number;
+  uploadedAt: string;
+}
+
+export interface ExperimentLog {
+  id: string;
+  userId: string;
+  projectId: string;
+  methodologyId: string;
+  title: string;
+  date: string;
+  status: 'planned' | 'running' | 'completed' | 'inconclusive';
+  procedure: string;
+  observations: string;
+  results: string;
+  nextSteps: string;
+  tags: string[];
+  attachments: AttachmentMeta[];
+  createdAt: string;
+  updatedAt: string;
