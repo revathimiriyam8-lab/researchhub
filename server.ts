@@ -774,3 +774,89 @@ app.get('/api/export/ris', requireAuth, (req: AuthenticatedRequest, res) => {
     (r) => r.userId === req.authUser!.id
   );
   const output = refs.map((r) => formatRIS(r)).join('\n\n');
+  res.setHeader('Content-Type', 'text/plain; charset=utf-8');
+  res.setHeader('Content-Disposition', 'attachment; filename="researchhub_references.ris"');
+  res.send(output || '');
+});
+
+app.get('/api/export/csv/:kind', requireAuth, (req: AuthenticatedRequest, res) => {
+  const userId = req.authUser!.id;
+  const kind = req.params.kind;
+  let headers: string[] = [];
+  let rows: unknown[][] = [];
+
+  if (kind === 'projects') {
+    headers = ['Title', 'Topic', 'Status', 'Deadline', 'Tags', 'Description'];
+    rows = readCollection<Project>('projects')
+      .filter((r) => r.userId === userId)
+      .map((p) => [p.title, p.topic, p.status, p.deadline, p.tags.join('; '), p.description]);
+  } else if (kind === 'papers') {
+    headers = ['Title', 'Authors', 'Year', 'Venue', 'DOI', 'Keywords', 'Abstract'];
+    rows = readCollection<Paper>('papers')
+      .filter((r) => r.userId === userId)
+      .map((p) => [p.title, p.authors.join('; '), p.year, p.venue, p.doi, p.keywords.join('; '), p.abstract]);
+  } else if (kind === 'references') {
+    headers = ['CiteKey', 'Type', 'Title', 'Authors', 'Year', 'Venue', 'Volume', 'Issue', 'Pages', 'DOI'];
+    rows = readCollection<ReferenceRecord>('references')
+      .filter((r) => r.userId === userId)
+      .map((r) => [r.citeKey, r.entryType, r.title, r.authors.join('; '), r.year, r.venue, r.volume, r.issue, r.pages, r.doi]);
+  } else if (kind === 'notes') {
+    headers = ['Title', 'Folder', 'Tags', 'Content', 'UpdatedAt'];
+    rows = readCollection<ResearchNote>('notes')
+      .filter((r) => r.userId === userId)
+      .map((n) => [n.title, n.folder, n.tags.join('; '), n.content, n.updatedAt]);
+  } else if (kind === 'tasks') {
+    headers = ['Title', 'Status', 'Priority', 'StartDate', 'DueDate', 'Milestone', 'Description'];
+    rows = readCollection<ResearchTask>('tasks')
+      .filter((r) => r.userId === userId)
+      .map((t) => [t.title, t.status, t.priority, t.startDate, t.dueDate, t.milestone ? 'Yes' : 'No', t.description]);
+  } else if (kind === 'experiments') {
+    headers = ['Title', 'Date', 'Status', 'Procedure', 'Observations', 'Results'];
+    rows = readCollection<ExperimentLog>('experiments')
+      .filter((r) => r.userId === userId)
+      .map((e) => [e.title, e.date, e.status, e.procedure, e.observations, e.results]);
+  } else {
+    res.status(400).json({ error: 'Unsupported CSV export type.' });
+    return;
+  }
+
+  const csvLines = [headers.map(escapeCsvCell).join(',')];
+  for (const r of rows) {
+    csvLines.push(r.map(escapeCsvCell).join(','));
+  }
+  res.setHeader('Content-Type', 'text/csv; charset=utf-8');
+  res.setHeader('Content-Disposition', `attachment; filename="researchhub_${kind}.csv"`);
+  res.send(csvLines.join('\n'));
+});
+
+async function startServer() {
+  const port = Number(process.env.PORT) || 3000;
+  const isProd = process.env.NODE_ENV === 'production';
+
+  if (!isProd) {
+    const vite = await createViteServer({
+      server: { middlewareMode: true },
+      appType: 'spa',
+    });
+    app.use(vite.middlewares);
+  } else {
+    const distDir = path.resolve(process.cwd(), 'dist');
+    app.use(express.static(distDir));
+    app.get('*', (req, res) => {
+      if (req.path.startsWith('/api')) {
+        res.status(404).json({ error: 'API route not found.' });
+        return;
+      }
+      res.sendFile(path.join(distDir, 'index.html'));
+    });
+  }
+
+  app.listen(port, '0.0.0.0', () => {
+    console.log(`ResearchHub server listening on http://0.0.0.0:${port}`);
+  });
+}
+
+startServer().catch((err) => {
+  console.error('Failed to start ResearchHub server:', err);
+  process.exit(1);
+});
