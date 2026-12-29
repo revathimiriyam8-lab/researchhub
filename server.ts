@@ -429,3 +429,89 @@ registerCrudRoutes('reviews', 'reviews', 'rev', 'Literature Review', 'title');
 registerCrudRoutes('questions', 'questions', 'rq', 'Questions', 'statement');
 registerCrudRoutes('methodologies', 'methodologies', 'meth', 'Methodology', 'title');
 registerCrudRoutes('experiments', 'experiments', 'exp', 'Experiments', 'title');
+registerCrudRoutes('tasks', 'tasks', 'task', 'Tasks', 'title');
+registerCrudRoutes('writing', 'writingSections', 'wrt', 'Writing', 'sectionTitle');
+
+// Local BibTeX / RIS import
+app.post('/api/import/references', requireAuth, (req: AuthenticatedRequest, res) => {
+  const schema = z.object({
+    format: z.enum(['bibtex', 'ris']),
+    content: z.string().min(4, 'Paste BibTeX or RIS text to import.').max(2_000_000),
+    projectId: z.string().optional().default(''),
+    alsoAddToLibrary: z.boolean().optional().default(true),
+  });
+  const parsed = schema.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ error: parsed.error.issues[0]?.message || 'Invalid import input.' });
+    return;
+  }
+  const items =
+    parsed.data.format === 'bibtex'
+      ? parseBibTeX(parsed.data.content)
+      : parseRIS(parsed.data.content);
+
+  if (items.length === 0) {
+    res.status(400).json({
+      error: `No valid ${parsed.data.format.toUpperCase()} entries were detected. Check the syntax and try again.`,
+    });
+    return;
+  }
+
+  const now = new Date().toISOString();
+  const userId = req.authUser!.id;
+  const allPapers = readCollection<Paper>('papers');
+  const allRefs = readCollection<ReferenceRecord>('references');
+  const createdRefs: ReferenceRecord[] = [];
+  const createdPapers: Paper[] = [];
+
+  for (const item of items) {
+    let paperId = '';
+    if (parsed.data.alsoAddToLibrary) {
+      const paper: Paper = {
+        id: uid('pap'),
+        userId,
+        projectId: parsed.data.projectId,
+        title: item.title,
+        authors: item.authors,
+        year: item.year,
+        publicationDate: item.year ? `${item.year}-01-01` : '',
+        venue: item.venue,
+        doi: item.doi,
+        url: item.url,
+        abstract: item.abstract || '',
+        keywords: item.tags,
+        verificationNote: `Imported locally from ${parsed.data.format.toUpperCase()}. Not externally verified.`,
+        createdAt: now,
+        updatedAt: now,
+      };
+      allPapers.unshift(paper);
+      createdPapers.push(paper);
+      paperId = paper.id;
+    }
+
+    const ref: ReferenceRecord = {
+      id: uid('ref'),
+      userId,
+      projectId: parsed.data.projectId,
+      paperId,
+      entryType: item.entryType,
+      citeKey: item.citeKey || generateCiteKey(item.authors, item.year, item.title),
+      title: item.title,
+      authors: item.authors,
+      year: item.year,
+      venue: item.venue,
+      volume: item.volume,
+      issue: item.issue,
+      pages: item.pages,
+      publisher: item.publisher,
+      doi: item.doi,
+      url: item.url,
+      tags: item.tags,
+      notes: item.notes,
+      createdAt: now,
+      updatedAt: now,
+    };
+    allRefs.unshift(ref);
+    createdRefs.push(ref);
+  }
+
