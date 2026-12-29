@@ -22,3 +22,26 @@ ResearchHub is a quiet, local-first academic research and knowledge management w
 14. **Export Center** — Complete JSON archive, CSV tables, BibTeX (`.bib`), RIS (`.ris`), and printable reports.
 15. **Settings** — Researcher profile, password update, default citation style, Light/Dark theme, and timestamped JSON backup snapshots.
 
+## Local Storage & Safety
+
+- All records are stored in `data/*.json` using temporary file writes, `fsync`, and atomic renames.
+- Uploaded files and experiment attachments are stored under `uploads/<userId>/` with extension allowlists (`.csv`, `.txt`, `.md`, `.bib`, `.ris`, `.json`, `.pdf`, `.png`, `.jpg`, `.jpeg`), an 8 MB limit, sanitized filenames, and strict directory boundary checks.
+- Passwords are salted and hashed with Node `crypto.scryptSync` and verified via `crypto.timingSafeEqual`.
+- Sessions use HMAC-SHA256 signed `HttpOnly; Secure; SameSite=None; Partitioned` cookies plus in-memory Bearer token headers and origin/header CSRF verification on mutations.
+- Up to 12 rotating JSON backup snapshots are stored per user in `data/backups/<userId>/`.
+
+## Running Locally
+
+```bash
+npm install
+npm run dev
+```
+
+For a production build:
+
+```bash
+npm run build
+npm start
+```
+
+The server listens on port `3000`.
