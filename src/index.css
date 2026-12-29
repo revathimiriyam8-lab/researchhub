@@ -205,3 +205,71 @@
 
   --hero-grad-from: #ffffff;
   --hero-grad-to: #9b9b9b;
+}
+
+@layer base {
+  html {
+    font-family: 'Manrope', ui-sans-serif, system-ui, sans-serif;
+    background-color: var(--surface-canvas);
+    color: var(--text-primary);
+    scroll-behavior: smooth;
+    font-style: normal;
+  }
+
+  body {
+    margin: 0;
+    background-color: var(--surface-canvas);
+    color: var(--text-primary);
+    font-family: 'Manrope', ui-sans-serif, system-ui, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+  }
+
+  button,
+  a,
+  input,
+  select,
+  textarea {
+    font-family: inherit;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--border-focus);
+    outline-offset: 2px;
+  }
+
+  .dark body,
+  .dark {
+    letter-spacing: 0.005em;
+  }
+}
+
+/* Named text styles mapped strictly to Tailwind type scale */
+.heading-1 {
+  font-size: 3.75rem;
+  line-height: 1;
+  font-weight: 600;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+}
+@media (max-width: 768px) {
+  .heading-1 {
+    font-size: 2.25rem;
+    line-height: 2.5rem;
+  }
+}
+.heading-2 {
+  font-size: 3rem;
+  line-height: 1;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+@media (max-width: 768px) {
+  .heading-2 {
+    font-size: 1.875rem;
+    line-height: 2.25rem;
+  }
+}
+.heading-3 {
+  font-size: 2.25rem;
