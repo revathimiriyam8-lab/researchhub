@@ -265,3 +265,70 @@ export interface WritingSection {
 
 export interface UserSettings {
   userId: string;
+  citationStyle: CitationStyle;
+  theme: ThemeMode;
+  compactTables: boolean;
+  autoBackupOnExport: boolean;
+  defaultProjectId: string;
+  updatedAt: string;
+}
+
+export interface ActivityEvent {
+  id: string;
+  userId: string;
+  module: string;
+  action: string;
+  summary: string;
+  createdAt: string;
+}
+
+export interface BackupEntry {
+  id: string;
+  filename: string;
+  createdAt: string;
+  size: number;
+}
+
+export interface WorkspacePayload {
+  user: UserProfile;
+  settings: UserSettings;
+  projects: Project[];
+  papers: Paper[];
+  references: ReferenceRecord[];
+  readingItems: ReadingItem[];
+  notes: ResearchNote[];
+  reviews: LiteratureReviewSection[];
+  questions: ResearchQuestion[];
+  methodologies: MethodologyPlan[];
+  experiments: ExperimentLog[];
+  tasks: ResearchTask[];
+  datasets: DatasetRecord[];
+  writingSections: WritingSection[];
+  activity: ActivityEvent[];
+  backups: BackupEntry[];
+}
+
+export interface SearchHit {
+  id: string;
+  module: string;
+  title: string;
+  snippet: string;
+  meta: string;
+}
+
+export type ModuleKey =
+  | 'dashboard'
+  | 'projects'
+  | 'library'
+  | 'references'
+  | 'reading'
+  | 'notes'
+  | 'reviews'
+  | 'questions'
+  | 'methodology'
+  | 'experiments'
+  | 'tasks'
+  | 'data'
+  | 'writing'
+  | 'exports'
+  | 'settings';
