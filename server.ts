@@ -515,3 +515,89 @@ app.post('/api/import/references', requireAuth, (req: AuthenticatedRequest, res)
     createdRefs.push(ref);
   }
 
+  if (createdPapers.length > 0) writeCollection('papers', allPapers);
+  writeCollection('references', allRefs);
+  logActivity(
+    userId,
+    'References',
+    'imported',
+    `Imported ${createdRefs.length} ${parsed.data.format.toUpperCase()} record(s) locally`
+  );
+  res.status(201).json({
+    importedCount: createdRefs.length,
+    references: createdRefs,
+    papers: createdPapers,
+  });
+});
+
+// CSV Dataset upload & profiling
+app.post('/api/datasets/upload', requireAuth, (req: AuthenticatedRequest, res) => {
+  const schema = z.object({
+    name: z.string().trim().min(1, 'Provide a dataset name.').max(140),
+    description: z.string().trim().max(600).optional().default(''),
+    projectId: z.string().optional().default(''),
+    fileName: z.string().trim().min(1).max(120),
+    csvContent: z.string().min(3, 'CSV file appears empty.').max(6_000_000),
+  });
+  const parsed = schema.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ error: parsed.error.issues[0]?.message || 'Invalid CSV upload.' });
+    return;
+  }
+  const safeFile = parsed.data.fileName.toLowerCase().endsWith('.csv')
+    ? parsed.data.fileName
+    : `${parsed.data.fileName}.csv`;
+
+  const csvParsed = parseCsvText(parsed.data.csvContent);
+  if (csvParsed.columns.length === 0 || csvParsed.rows.length === 0) {
+    res.status(400).json({ error: 'Could not read headers and rows from this CSV file.' });
+    return;
+  }
+
+  let saved;
+  try {
+    saved = saveUserFile(
+      req.authUser!.id,
+      safeFile,
+      Buffer.from(parsed.data.csvContent, 'utf-8')
+    );
+  } catch (err) {
+    res.status(400).json({ error: err instanceof Error ? err.message : 'File save failed.' });
+    return;
+  }
+
+  const now = new Date().toISOString();
+  const dataset: DatasetRecord = {
+    id: uid('data'),
+    userId: req.authUser!.id,
+    projectId: parsed.data.projectId,
+    name: parsed.data.name,
+    description: parsed.data.description,
+    originalFileName: saved.safeOriginalName,
+    storedName: saved.storedName,
+    rowCount: csvParsed.rows.length,
+    columns: csvParsed.columns,
+    stats: profileDatasetColumns(csvParsed.columns, csvParsed.rows),
+    previewRows: csvParsed.rows.slice(0, 250),
+    createdAt: now,
+    updatedAt: now,
+  };
+  const all = readCollection<DatasetRecord>('datasets');
+  all.unshift(dataset);
+  writeCollection('datasets', all);
+  logActivity(req.authUser!.id, 'Data Workspace', 'uploaded', `Uploaded CSV dataset ${dataset.name}`);
+  res.status(201).json({ item: dataset });
+});
+
+app.delete('/api/datasets/:id', requireAuth, (req: AuthenticatedRequest, res) => {
+  const all = readCollection<DatasetRecord>('datasets');
+  const idx = all.findIndex((d) => d.id === req.params.id && d.userId === req.authUser!.id);
+  if (idx === -1) {
+    res.status(404).json({ error: 'Dataset not found.' });
+    return;
+  }
+  const [removed] = all.splice(idx, 1);
+  writeCollection('datasets', all);
+  try {
+    const filePath = resolveUserFile(req.authUser!.id, removed.storedName);
+    fs.unlinkSync(filePath);
