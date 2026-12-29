@@ -1,0 +1,69 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* Layer 1: Core Colors */
+:root {
+  /* Primary: Deep Plum (#49384F base at 500) */
+  --core-primary-00: #fbf9fc;
+  --core-primary-50: #f3eff5;
+  --core-primary-100: #e7dfeb;
+  --core-primary-150: #d8cbdf;
+  --core-primary-200: #c5b3ce;
+  --core-primary-300: #a188ae;
+  --core-primary-350: #8c7099;
+  --core-primary-400: #6c5377;
+  --core-primary-450: #594461;
+  --core-primary-500: #49384f;
+  --core-primary-600: #3d2e42;
+  --core-primary-700: #322536;
+  --core-primary-800: #251b29;
+  --core-primary-850: #1e1621;
+  --core-primary-900: #17111a;
+  --core-primary-950: #110c13;
+  --core-primary-1000: #09060a;
+
+  /* Secondary: Warm Paper (#F2EEE6 base) */
+  --core-secondary-00: #fdfcfa;
+  --core-secondary-50: #f8f6f2;
+  --core-secondary-100: #f2eee6;
+  --core-secondary-150: #eae4d9;
+  --core-secondary-200: #dfd8ca;
+  --core-secondary-300: #ccc3b2;
+  --core-secondary-400: #b2a896;
+  --core-secondary-500: #958b79;
+  --core-secondary-600: #786f5f;
+  --core-secondary-700: #5d5548;
+  --core-secondary-800: #433d34;
+  --core-secondary-850: #353028;
+  --core-secondary-900: #27231e;
+  --core-secondary-950: #1b1814;
+  --core-secondary-1000: #131209;
+
+  /* Accent: Muted Amber (#B78A50 base at 500, kept well under 80% saturation) */
+  --core-accent-00: #fdfaf5;
+  --core-accent-50: #f8f0e4;
+  --core-accent-100: #f0dfc7;
+  --core-accent-150: #e7cca7;
+  --core-accent-200: #dcb786;
+  --core-accent-300: #cda169;
+  --core-accent-400: #c2955c;
+  --core-accent-500: #b78a50;
+  --core-accent-600: #9a723e;
+  --core-accent-700: #7d5b30;
+  --core-accent-800: #5f4524;
+  --core-accent-850: #4e381d;
+  --core-accent-900: #3d2c17;
+  --core-accent-950: #2b1f10;
+  --core-accent-1000: #1a1209;
+
+  /* Warm Grayscale & Graphite (#303035 supporting) */
+  --core-gray-00: #ffffff;
+  --core-gray-50: #faf8f5;
+  --core-gray-100: #f2eee6;
+  --core-gray-150: #eae5dc;
+  --core-gray-200: #dfd9cf;
+  --core-gray-250: #d1cac0;
+  --core-gray-300: #bcb4a9;
+  --core-gray-400: #918a82;
+  --core-gray-450: #78726d;
+  --core-gray-500: #635f5c;
