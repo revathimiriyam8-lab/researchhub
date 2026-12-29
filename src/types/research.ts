@@ -65,3 +65,70 @@ export interface ReferenceRecord {
   title: string;
   authors: string[];
   year: string;
+  venue: string;
+  volume: string;
+  issue: string;
+  pages: string;
+  publisher: string;
+  doi: string;
+  url: string;
+  tags: string[];
+  notes: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface ReadingAnnotation {
+  id: string;
+  pageOrSection: string;
+  quote: string;
+  comment: string;
+  createdAt: string;
+}
+
+export interface ReadingItem {
+  id: string;
+  userId: string;
+  projectId: string;
+  paperId: string;
+  listName: string;
+  status: ReadingStatus;
+  progress: number;
+  summary: string;
+  keyTakeaways: string[];
+  annotations: ReadingAnnotation[];
+  priority: TaskPriority;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface ResearchNote {
+  id: string;
+  userId: string;
+  projectId: string;
+  title: string;
+  folder: string;
+  content: string;
+  tags: string[];
+  linkedPaperIds: string[];
+  linkedNoteIds: string[];
+  linkedProjectIds: string[];
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface ReviewThemeEntry {
+  paperId: string;
+  summary: string;
+  methodology: string;
+  keyFindings: string;
+  limitations: string;
+}
+
+export interface LiteratureReviewSection {
+  id: string;
+  userId: string;
+  projectId: string;
+  title: string;
+  theme: string;
+  synthesis: string;
