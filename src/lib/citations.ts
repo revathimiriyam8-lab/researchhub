@@ -424,3 +424,74 @@ export function detectDuplicateReferences(refs: ReferenceRecord[]): DuplicateGro
       if (!seen.has(sig)) {
         seen.add(sig);
         groups.push({ reason: 'Matching DOI identifier', items });
+      }
+    }
+  }
+
+  for (const [, items] of byTitleYear) {
+    if (items.length > 1) {
+      const sig = items
+        .map((i) => i.id)
+        .sort()
+        .join('|');
+      if (!seen.has(sig)) {
+        seen.add(sig);
+        groups.push({ reason: 'Matching normalized title and year', items });
+      }
+    }
+  }
+
+  return groups;
+}
+
+export function parseCsvText(csvText: string): {
+  columns: string[];
+  rows: Record<string, string | number>[];
+} {
+  const lines: string[][] = [];
+  let row: string[] = [];
+  let cell = '';
+  let inQuotes = false;
+
+  const text = csvText.replace(/^\uFEFF/, '');
+  for (let i = 0; i < text.length; i += 1) {
+    const ch = text[i];
+    const next = text[i + 1];
+    if (inQuotes) {
+      if (ch === '"' && next === '"') {
+        cell += '"';
+        i += 1;
+      } else if (ch === '"') {
+        inQuotes = false;
+      } else {
+        cell += ch;
+      }
+    } else if (ch === '"') {
+      inQuotes = true;
+    } else if (ch === ',') {
+      row.push(cell.trim());
+      cell = '';
+    } else if (ch === '\n' || ch === '\r') {
+      if (ch === '\r' && next === '\n') i += 1;
+      row.push(cell.trim());
+      if (row.some((c) => c.length > 0)) {
+        lines.push(row);
+      }
+      row = [];
+      cell = '';
+    } else {
+      cell += ch;
+    }
+  }
+  row.push(cell.trim());
+  if (row.some((c) => c.length > 0)) {
+    lines.push(row);
+  }
+
+  if (lines.length === 0) return { columns: [], rows: [] };
+  const rawHeaders = lines[0];
+  const columns = rawHeaders.map((h, idx) => h || `column_${idx + 1}`);
+  const rows: Record<string, string | number>[] = [];
+
+  for (let r = 1; r < lines.length; r += 1) {
+    const record: Record<string, string | number> = {};
