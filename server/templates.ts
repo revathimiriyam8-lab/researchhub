@@ -151,3 +151,79 @@ export function buildStarterTemplates(userId: string): StarterTemplateBundle {
       projectId,
       title: 'Research Workspace Orientation Note',
       folder: 'General',
+      content:
+        'Use notes to capture synthesis ideas, reading reflections, and method decisions. Link notes directly to papers, projects, and other notes so backlinks remain traceable across long investigations.\n\nChecklist for a new study:\n1. Define your central question and assumptions.\n2. Import existing BibTeX or RIS reference files.\n3. Group sources into thematic review sections.\n4. Log trial conditions and upload raw CSV observations.',
+      tags: ['orientation', 'template'],
+      linkedPaperIds: [paperId],
+      linkedNoteIds: [],
+      linkedProjectIds: [projectId],
+      createdAt: now,
+      updatedAt: now,
+    },
+  ];
+
+  const reviews: LiteratureReviewSection[] = [
+    {
+      id: uid('rev'),
+      userId,
+      projectId,
+      title: 'Theme 1: Core Definitions and Scope (Template)',
+      theme: 'Conceptual framing',
+      synthesis:
+        'Use each review section to compare how multiple sources define terms, choose methods, and report conflicting observations. Replace this template text with your own synthesis prose.',
+      order: 1,
+      entries: [
+        {
+          paperId,
+          summary: 'Template slot for summarizing how this source frames the theme.',
+          methodology: 'Enter study design or analytical approach.',
+          keyFindings: 'Record reported results without extrapolation.',
+          limitations: 'Document sample constraints, scope limits, or missing controls.',
+        },
+      ],
+      createdAt: now,
+      updatedAt: now,
+    },
+  ];
+
+  const questions: ResearchQuestion[] = [
+    {
+      id: uid('rq'),
+      userId,
+      projectId,
+      kind: 'question',
+      statement: 'How does structured local indexing change the time required to prepare a thematic literature review?',
+      rationale: 'Example question format linking a measurable outcome to an investigative workflow.',
+      status: 'open',
+      linkedPaperIds: [paperId],
+      createdAt: now,
+      updatedAt: now,
+    },
+    {
+      id: uid('rq'),
+      userId,
+      projectId,
+      kind: 'assumption',
+      statement: 'Source records entered manually remain locally unverified unless cross checked directly by the researcher.',
+      rationale: 'Clarifies the evidentiary boundary of an offline workspace.',
+      status: 'supported',
+      linkedPaperIds: [],
+      createdAt: now,
+      updatedAt: now,
+    },
+  ];
+
+  const methodologies: MethodologyPlan[] = [
+    {
+      id: methodId,
+      userId,
+      projectId,
+      title: 'Structured Literature Audit Protocol (Template)',
+      approach: 'mixed',
+      design: 'Iterative screening, thematic coding, and descriptive logging stored locally in JSON.',
+      sampling: 'Define inclusion and exclusion criteria before adding sources to the reading queue.',
+      variables: [
+        {
+          name: 'Source screening stage',
+          role: 'independent',
+          measurement: 'Categorical stage recorded per item',
