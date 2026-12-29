@@ -140,3 +140,74 @@ export function formatCitation(ref: ReferenceRecord, style: CitationStyle): stri
       venue ? `${venue},` : '',
       ref.volume ? `vol. ${ref.volume},` : '',
       ref.issue ? `no. ${ref.issue},` : '',
+      pages ? `pp. ${pages},` : '',
+      `${year}.`,
+      ref.doi ? `doi: ${ref.doi.replace(/^https?:\/\/doi\.org\//i, '')}.` : '',
+    ]
+      .filter(Boolean)
+      .join(' ');
+  }
+
+  return [
+    `${formatAuthorsAPA(ref.authors)} (${year})`,
+    `'${title}',`,
+    venue ? `${venue},` : '',
+    ref.volume ? `${ref.volume}${ref.issue ? `(${ref.issue})` : ''},` : '',
+    pages ? `pp. ${pages}.` : '',
+    locator ? `Available at: ${locator}.` : '',
+  ]
+    .filter(Boolean)
+    .join(' ');
+}
+
+export function formatRIS(ref: ReferenceRecord): string {
+  const typeMap: Record<ReferenceRecord['entryType'], string> = {
+    article: 'JOUR',
+    book: 'BOOK',
+    inproceedings: 'CONF',
+    thesis: 'THES',
+    report: 'RPRT',
+    misc: 'GEN',
+  };
+  const lines = [`TY  - ${typeMap[ref.entryType] || 'GEN'}`];
+  if (ref.title) lines.push(`TI  - ${ref.title}`);
+  for (const author of ref.authors) {
+    if (author.trim()) lines.push(`AU  - ${author.trim()}`);
+  }
+  if (ref.year) lines.push(`PY  - ${ref.year}`);
+  if (ref.venue) lines.push(`JO  - ${ref.venue}`);
+  if (ref.volume) lines.push(`VL  - ${ref.volume}`);
+  if (ref.issue) lines.push(`IS  - ${ref.issue}`);
+  if (ref.pages) {
+    const [sp, ep] = ref.pages.split(/-+/);
+    if (sp) lines.push(`SP  - ${sp.trim()}`);
+    if (ep) lines.push(`EP  - ${ep.trim()}`);
+  }
+  if (ref.publisher) lines.push(`PB  - ${ref.publisher}`);
+  if (ref.doi) lines.push(`DO  - ${ref.doi}`);
+  if (ref.url) lines.push(`UR  - ${ref.url}`);
+  for (const tag of ref.tags) {
+    if (tag.trim()) lines.push(`KW  - ${tag.trim()}`);
+  }
+  if (ref.notes) lines.push(`N1  - ${ref.notes.replace(/\s+/g, ' ')}`);
+  lines.push('ER  - ');
+  return lines.join('\n');
+}
+
+export function generateCiteKey(authors: string[], year: string, title: string): string {
+  const firstAuthor = authors[0] ? cleanAuthor(authors[0]).last : 'source';
+  const cleanA = firstAuthor.toLowerCase().replace(/[^a-z0-9]/g, '') || 'source';
+  const cleanY = (year || '').replace(/[^0-9]/g, '').slice(0, 4) || 'nd';
+  const word =
+    (title || 'item')
+      .toLowerCase()
+      .replace(/[^a-z0-9\s]/g, '')
+      .split(/\s+/)
+      .find((w) => w.length > 3) || 'ref';
+  return `${cleanA}${cleanY}${word}`;
+}
+
+export interface ParsedReferenceInput {
+  entryType: ReferenceRecord['entryType'];
+  citeKey: string;
+  title: string;
