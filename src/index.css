@@ -67,3 +67,72 @@
   --core-gray-400: #918a82;
   --core-gray-450: #78726d;
   --core-gray-500: #635f5c;
+  --core-gray-600: #4e4b4d;
+  --core-gray-700: #3c3a3e;
+  --core-gray-750: #313131;
+  --core-gray-800: #272727;
+  --core-gray-850: #1f1f1f;
+  --core-gray-870: #181818;
+  --core-gray-900: #131209;
+  --core-gray-950: #0a0a0a;
+  --core-gray-1000: #000000;
+
+  /* Semantic palettes */
+  --core-red-100: #f7e4e2;
+  --core-red-500: #9e3d35;
+  --core-red-700: #7d2d27;
+  --core-red-800: #61221d;
+  --core-green-100: #e3efe7;
+  --core-green-500: #2f6b4a;
+  --core-green-700: #235238;
+  --core-yellow-100: #f6eedb;
+  --core-yellow-500: #8f6820;
+  --core-yellow-700: #6f5018;
+
+  /* Alpha overlays */
+  --core-alpha-16: rgba(48, 48, 53, 0.16);
+  --core-alpha-24: rgba(48, 48, 53, 0.24);
+  --core-alpha-40: rgba(48, 48, 53, 0.40);
+  --core-alpha-64: rgba(48, 48, 53, 0.64);
+  --core-alpha-80: rgba(48, 48, 53, 0.80);
+
+  /* Spacing scale tokens */
+  --space-0: 0px;
+  --space-25: 2px;
+  --space-50: 4px;
+  --space-75: 8px;
+  --space-100: 12px;
+  --space-200: 16px;
+  --space-300: 24px;
+  --space-400: 32px;
+  --space-500: 40px;
+  --space-600: 48px;
+  --space-700: 64px;
+  --space-800: 80px;
+  --space-900: 96px;
+
+  /* Motion curve */
+  --ease-weighted: cubic-bezier(0.22, 1, 0.36, 1);
+
+  /* Layer 2: Color System (Light mode — Warm Paper editorial workspace) */
+  --surface-canvas: var(--core-secondary-100);
+  --surface-primary: #faf8f4;
+  --surface-primary-hover: var(--core-secondary-150);
+  --surface-primary-selected: var(--core-primary-50);
+  --surface-secondary: var(--core-secondary-50);
+  --surface-secondary-hover: var(--core-secondary-150);
+  --surface-tertiary: var(--core-secondary-200);
+  --surface-nav: rgba(242, 238, 230, 0.84);
+  --surface-inverted: #303035;
+  --surface-accent-subtle: var(--core-accent-50);
+  --surface-info-subtle: var(--core-primary-50);
+  --surface-error-subtle: var(--core-red-100);
+  --surface-success-subtle: var(--core-green-100);
+  --surface-warning-subtle: var(--core-yellow-100);
+
+  --border-primary: #d8d0c3;
+  --border-subtle: #e4ddd1;
+  --border-strong: #bdb3a3;
+  --border-action-primary: var(--core-primary-500);
+  --border-focus: var(--core-primary-500);
+  --border-error: var(--core-red-500);
