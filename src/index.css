@@ -411,3 +411,72 @@
   font-weight: 400;
 }
 
+.font-mono-data {
+  font-family: 'Geist Mono', ui-monospace, SFMono-Regular, monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+.hero-gradient-text {
+  background-image: linear-gradient(90deg, var(--hero-grad-from), var(--hero-grad-to));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* Base weighted transitions */
+.motion-surface {
+  transition-property: color, background-color, border-color, opacity, transform;
+  transition-duration: 300ms;
+  transition-timing-function: var(--ease-weighted);
+}
+
+.motion-layout {
+  transition-property: transform, opacity;
+  transition-duration: 500ms;
+  transition-timing-function: var(--ease-weighted);
+}
+
+.reveal-section {
+  opacity: 0;
+  transform: translateY(32px);
+  transition: opacity 700ms var(--ease-weighted), transform 700ms var(--ease-weighted);
+}
+.reveal-section.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .reveal-section,
+  .reveal-section.is-visible {
+    opacity: 1;
+    transform: none;
+    transition: opacity 250ms ease;
+  }
+  .motion-surface,
+  .motion-layout {
+    transition-duration: 200ms;
+    transform: none !important;
+  }
+}
+
+/* Printable reports */
+@media print {
+  .no-print {
+    display: none !important;
+  }
+  body,
+  html {
+    background: #ffffff !important;
+    color: #111111 !important;
+  }
+  .print-container {
+    padding: 0 !important;
+    margin: 0 !important;
+    border: none !important;
+    box-shadow: none !important;
+  }
+}
