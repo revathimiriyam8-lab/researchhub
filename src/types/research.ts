@@ -1,0 +1,67 @@
+export type CitationStyle = 'apa' | 'mla' | 'chicago' | 'ieee' | 'harvard' | 'bibtex';
+
+export type ProjectStatus = 'planning' | 'active' | 'review' | 'completed' | 'archived';
+export type ReadingStatus = 'unread' | 'in_progress' | 'completed' | 'revisit';
+export type TaskStatus = 'todo' | 'in_progress' | 'blocked' | 'done';
+export type TaskPriority = 'low' | 'medium' | 'high';
+export type ThemeMode = 'light' | 'dark';
+
+export interface UserProfile {
+  id: string;
+  name: string;
+  email: string;
+  institution: string;
+  discipline: string;
+  bio: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface StoredUser extends UserProfile {
+  passwordHash: string;
+  passwordSalt: string;
+}
+
+export interface Project {
+  id: string;
+  userId: string;
+  title: string;
+  topic: string;
+  description: string;
+  objectives: string[];
+  status: ProjectStatus;
+  deadline: string;
+  tags: string[];
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface Paper {
+  id: string;
+  userId: string;
+  projectId: string;
+  title: string;
+  authors: string[];
+  year: string;
+  publicationDate: string;
+  venue: string;
+  doi: string;
+  url: string;
+  abstract: string;
+  keywords: string[];
+  fileAttachmentId?: string;
+  verificationNote: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface ReferenceRecord {
+  id: string;
+  userId: string;
+  projectId: string;
+  paperId: string;
+  entryType: 'article' | 'book' | 'inproceedings' | 'thesis' | 'report' | 'misc';
+  citeKey: string;
+  title: string;
+  authors: string[];
+  year: string;
