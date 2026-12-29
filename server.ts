@@ -688,3 +688,89 @@ app.get('/api/search', requireAuth, (req: AuthenticatedRequest, res) => {
   }
   for (const r of readCollection<ReferenceRecord>('references').filter((i) => i.userId === userId)) {
     const blob = `${r.title} ${r.authors.join(' ')} ${r.citeKey} ${r.doi} ${r.notes}`.toLowerCase();
+    if (blob.includes(q)) {
+      results.push({ id: r.id, module: 'references', title: r.title, snippet: makeSnippet(r.notes || r.venue), meta: `Reference · ${r.citeKey}` });
+    }
+  }
+  for (const n of readCollection<ResearchNote>('notes').filter((i) => i.userId === userId)) {
+    const blob = `${n.title} ${n.folder} ${n.content} ${n.tags.join(' ')}`.toLowerCase();
+    if (blob.includes(q)) {
+      results.push({ id: n.id, module: 'notes', title: n.title, snippet: makeSnippet(n.content), meta: `Note · ${n.folder}` });
+    }
+  }
+  for (const rq of readCollection<ResearchQuestion>('questions').filter((i) => i.userId === userId)) {
+    const blob = `${rq.statement} ${rq.rationale}`.toLowerCase();
+    if (blob.includes(q)) {
+      results.push({ id: rq.id, module: 'questions', title: rq.statement.slice(0, 72), snippet: makeSnippet(rq.rationale), meta: `Question · ${rq.kind}` });
+    }
+  }
+  for (const e of readCollection<ExperimentLog>('experiments').filter((i) => i.userId === userId)) {
+    const blob = `${e.title} ${e.procedure} ${e.observations} ${e.results}`.toLowerCase();
+    if (blob.includes(q)) {
+      results.push({ id: e.id, module: 'experiments', title: e.title, snippet: makeSnippet(e.observations || e.results), meta: `Experiment · ${e.date}` });
+    }
+  }
+  for (const w of readCollection<WritingSection>('writingSections').filter((i) => i.userId === userId)) {
+    const blob = `${w.documentTitle} ${w.sectionTitle} ${w.outline} ${w.content}`.toLowerCase();
+    if (blob.includes(q)) {
+      results.push({ id: w.id, module: 'writing', title: `${w.documentTitle}: ${w.sectionTitle}`, snippet: makeSnippet(w.content || w.outline), meta: `Writing · ${w.status}` });
+    }
+  }
+
+  res.json({ results: results.slice(0, 40) });
+});
+
+// Backups
+app.get('/api/backups', requireAuth, (req: AuthenticatedRequest, res) => {
+  res.json({ backups: listUserBackups(req.authUser!.id) });
+});
+
+app.post('/api/backups', requireAuth, (req: AuthenticatedRequest, res) => {
+  const payload = buildWorkspace(req.authUser!.id);
+  const entry = createUserBackup(req.authUser!.id, {
+    exportedAt: new Date().toISOString(),
+    version: '1.0',
+    workspace: payload,
+  });
+  logActivity(req.authUser!.id, 'Backups', 'created', `Created snapshot ${entry.id}`);
+  res.status(201).json({ backup: entry, backups: listUserBackups(req.authUser!.id) });
+});
+
+app.get('/api/backups/:filename', requireAuth, (req: AuthenticatedRequest, res) => {
+  try {
+    const data = readUserBackup(req.authUser!.id, req.params.filename);
+    res.setHeader('Content-Type', 'application/json');
+    res.setHeader('Content-Disposition', `attachment; filename="${path.basename(req.params.filename)}"`);
+    res.send(JSON.stringify(data, null, 2));
+  } catch (err) {
+    res.status(404).json({ error: err instanceof Error ? err.message : 'Backup not found.' });
+  }
+});
+
+// Exports
+app.get('/api/export/json', requireAuth, (req: AuthenticatedRequest, res) => {
+  const payload = buildWorkspace(req.authUser!.id);
+  const settings = getOrCreateSettings(req.authUser!.id);
+  if (settings.autoBackupOnExport) {
+    createUserBackup(req.authUser!.id, payload);
+  }
+  res.setHeader('Content-Type', 'application/json');
+  res.setHeader('Content-Disposition', 'attachment; filename="researchhub_export.json"');
+  res.send(JSON.stringify(payload, null, 2));
+});
+
+app.get('/api/export/bibtex', requireAuth, (req: AuthenticatedRequest, res) => {
+  const refs = readCollection<ReferenceRecord>('references').filter(
+    (r) => r.userId === req.authUser!.id
+  );
+  const output = refs.map((r) => formatCitation(r, 'bibtex')).join('\n\n');
+  res.setHeader('Content-Type', 'text/plain; charset=utf-8');
+  res.setHeader('Content-Disposition', 'attachment; filename="researchhub_references.bib"');
+  res.send(output || '% No reference records saved yet.\n');
+});
+
+app.get('/api/export/ris', requireAuth, (req: AuthenticatedRequest, res) => {
+  const refs = readCollection<ReferenceRecord>('references').filter(
+    (r) => r.userId === req.authUser!.id
+  );
+  const output = refs.map((r) => formatRIS(r)).join('\n\n');
