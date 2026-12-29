@@ -170,3 +170,90 @@ app.post('/api/auth/register', (req, res) => {
   }
   const now = new Date().toISOString();
   const { salt, hash } = hashPassword(parsed.data.password);
+  const newUser: StoredUser = {
+    id: uid('usr'),
+    name: parsed.data.name,
+    email,
+    institution: parsed.data.institution,
+    discipline: parsed.data.discipline,
+    bio: '',
+    passwordSalt: salt,
+    passwordHash: hash,
+    createdAt: now,
+    updatedAt: now,
+  };
+  users.push(newUser);
+  writeCollection('users', users);
+  getOrCreateSettings(newUser.id);
+  logActivity(newUser.id, 'Account', 'created', 'Created local ResearchHub workspace');
+
+  const token = setSessionCookie(res, newUser.id);
+  res.status(201).json({ token, user: toPublicUser(newUser), workspace: buildWorkspace(newUser.id) });
+});
+
+app.post('/api/auth/login', (req, res) => {
+  const parsed = loginSchema.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ error: parsed.error.issues[0]?.message || 'Invalid sign in details.' });
+    return;
+  }
+  const email = parsed.data.email.toLowerCase();
+  const users = readCollection<StoredUser>('users');
+  const found = users.find((u) => u.email.toLowerCase() === email);
+  if (!found || !verifyPassword(parsed.data.password, found.passwordSalt, found.passwordHash)) {
+    res.status(401).json({ error: 'Email or password did not match.' });
+    return;
+  }
+  const token = setSessionCookie(res, found.id);
+  res.json({ token, user: toPublicUser(found), workspace: buildWorkspace(found.id) });
+});
+
+app.post('/api/auth/logout', (_req, res) => {
+  clearSessionCookie(res);
+  res.json({ ok: true });
+});
+
+app.get('/api/auth/me', (req, res) => {
+  const user = extractAuthenticatedUser(req);
+  if (!user) {
+    res.status(200).json({ authenticated: false, user: null });
+    return;
+  }
+  res.json({ authenticated: true, user, workspace: buildWorkspace(user.id) });
+});
+
+// Workspace overview
+app.get('/api/workspace', requireAuth, (req: AuthenticatedRequest, res) => {
+  const payload = buildWorkspace(req.authUser!.id);
+  if (!payload) {
+    res.status(404).json({ error: 'Workspace account not found.' });
+    return;
+  }
+  res.json(payload);
+});
+
+// Profile and settings
+app.put('/api/settings/profile', requireAuth, (req: AuthenticatedRequest, res) => {
+  const schema = z.object({
+    name: z.string().trim().min(2).max(100),
+    institution: z.string().trim().max(140).optional().default(''),
+    discipline: z.string().trim().max(140).optional().default(''),
+    bio: z.string().trim().max(800).optional().default(''),
+  });
+  const parsed = schema.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ error: parsed.error.issues[0]?.message || 'Invalid profile fields.' });
+    return;
+  }
+  const users = readCollection<StoredUser>('users');
+  const idx = users.findIndex((u) => u.id === req.authUser!.id);
+  if (idx === -1) {
+    res.status(404).json({ error: 'Account not found.' });
+    return;
+  }
+  users[idx] = {
+    ...users[idx],
+    ...parsed.data,
+    updatedAt: new Date().toISOString(),
+  };
+  writeCollection('users', users);
