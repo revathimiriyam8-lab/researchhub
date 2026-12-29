@@ -353,3 +353,74 @@ export function parseRIS(raw: string): ParsedReferenceInput[] {
         pages: '',
         publisher: '',
         doi: '',
+        url: '',
+        tags: [],
+        notes: '',
+        abstract: '',
+      };
+      continue;
+    }
+
+    if (tag === 'ER') {
+      flush();
+      continue;
+    }
+
+    if (!current) continue;
+    if (tag === 'TI' || tag === 'T1') current.title = current.title || value;
+    else if (tag === 'AU' || tag === 'A1') current.authors.push(value);
+    else if (tag === 'PY' || tag === 'Y1') current.year = value.slice(0, 4);
+    else if (tag === 'JO' || tag === 'JF' || tag === 'T2') current.venue = current.venue || value;
+    else if (tag === 'VL') current.volume = value;
+    else if (tag === 'IS') current.issue = value;
+    else if (tag === 'SP') startPage = value;
+    else if (tag === 'EP') endPage = value;
+    else if (tag === 'PB') current.publisher = value;
+    else if (tag === 'DO') current.doi = value;
+    else if (tag === 'UR') current.url = value;
+    else if (tag === 'KW') current.tags.push(value);
+    else if (tag === 'N1') current.notes = current.notes ? `${current.notes} ${value}` : value;
+    else if (tag === 'AB')
+      current.abstract = current.abstract ? `${current.abstract} ${value}` : value;
+  }
+  flush();
+  return entries;
+}
+
+export function normalizeComparable(input: string): string {
+  return input.toLowerCase().replace(/[^a-z0-9]/g, '');
+}
+
+export interface DuplicateGroup {
+  reason: string;
+  items: ReferenceRecord[];
+}
+
+export function detectDuplicateReferences(refs: ReferenceRecord[]): DuplicateGroup[] {
+  const byDoi = new Map<string, ReferenceRecord[]>();
+  const byTitleYear = new Map<string, ReferenceRecord[]>();
+
+  for (const ref of refs) {
+    const doi = normalizeComparable(ref.doi.replace(/^https?:\/\/doi\.org\//i, ''));
+    if (doi.length >= 6) {
+      byDoi.set(doi, [...(byDoi.get(doi) || []), ref]);
+    }
+    const title = normalizeComparable(ref.title);
+    if (title.length >= 8) {
+      const key = `${title}::${ref.year.trim()}`;
+      byTitleYear.set(key, [...(byTitleYear.get(key) || []), ref]);
+    }
+  }
+
+  const seen = new Set<string>();
+  const groups: DuplicateGroup[] = [];
+
+  for (const [, items] of byDoi) {
+    if (items.length > 1) {
+      const sig = items
+        .map((i) => i.id)
+        .sort()
+        .join('|');
+      if (!seen.has(sig)) {
+        seen.add(sig);
+        groups.push({ reason: 'Matching DOI identifier', items });
