@@ -601,3 +601,90 @@ app.delete('/api/datasets/:id', requireAuth, (req: AuthenticatedRequest, res) =>
   try {
     const filePath = resolveUserFile(req.authUser!.id, removed.storedName);
     fs.unlinkSync(filePath);
+  } catch {
+    // file may already be gone
+  }
+  logActivity(req.authUser!.id, 'Data Workspace', 'deleted', `Removed dataset ${removed.name}`);
+  res.json({ ok: true });
+});
+
+// Safe attachment upload for experiments
+app.post('/api/experiments/:id/attachments', requireAuth, (req: AuthenticatedRequest, res) => {
+  const schema = z.object({
+    fileName: z.string().trim().min(1).max(120),
+    mimeType: z.string().trim().max(120).optional().default('application/octet-stream'),
+    contentBase64: z.string().min(1),
+  });
+  const parsed = schema.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ error: 'Invalid attachment payload.' });
+    return;
+  }
+  const all = readCollection<ExperimentLog>('experiments');
+  const idx = all.findIndex((e) => e.id === req.params.id && e.userId === req.authUser!.id);
+  if (idx === -1) {
+    res.status(404).json({ error: 'Experiment log not found.' });
+    return;
+  }
+  try {
+    const buffer = Buffer.from(parsed.data.contentBase64, 'base64');
+    const saved = saveUserFile(req.authUser!.id, parsed.data.fileName, buffer);
+    const meta = {
+      id: uid('att'),
+      originalName: saved.safeOriginalName,
+      storedName: saved.storedName,
+      mimeType: parsed.data.mimeType,
+      size: saved.size,
+      uploadedAt: new Date().toISOString(),
+    };
+    all[idx].attachments = [...(all[idx].attachments || []), meta];
+    all[idx].updatedAt = new Date().toISOString();
+    writeCollection('experiments', all);
+    logActivity(req.authUser!.id, 'Experiments', 'attached', `Attached ${saved.safeOriginalName}`);
+    res.status(201).json({ item: all[idx], attachment: meta });
+  } catch (err) {
+    res.status(400).json({ error: err instanceof Error ? err.message : 'Attachment upload failed.' });
+  }
+});
+
+app.get('/api/files/:storedName', requireAuth, (req: AuthenticatedRequest, res) => {
+  try {
+    const filePath = resolveUserFile(req.authUser!.id, req.params.storedName);
+    res.setHeader('Content-Disposition', `attachment; filename="${path.basename(filePath)}"`);
+    res.sendFile(filePath);
+  } catch (err) {
+    res.status(404).json({ error: err instanceof Error ? err.message : 'File not found.' });
+  }
+});
+
+// Full-text search across titles, notes, abstracts, references, questions, experiments, writing
+app.get('/api/search', requireAuth, (req: AuthenticatedRequest, res) => {
+  const q = String(req.query.q || '').trim().toLowerCase();
+  if (!q) {
+    res.json({ results: [] });
+    return;
+  }
+  const userId = req.authUser!.id;
+  const results: SearchHit[] = [];
+  const makeSnippet = (text: string) => {
+    const clean = (text || '').replace(/\s+/g, ' ').trim();
+    const pos = clean.toLowerCase().indexOf(q);
+    if (pos === -1) return clean.slice(0, 120);
+    const start = Math.max(0, pos - 36);
+    return (start > 0 ? '...' : '') + clean.slice(start, start + 140);
+  };
+
+  for (const p of readCollection<Project>('projects').filter((i) => i.userId === userId)) {
+    const blob = `${p.title} ${p.topic} ${p.description} ${p.tags.join(' ')}`.toLowerCase();
+    if (blob.includes(q)) {
+      results.push({ id: p.id, module: 'projects', title: p.title, snippet: makeSnippet(p.description), meta: `Project · ${p.status}` });
+    }
+  }
+  for (const p of readCollection<Paper>('papers').filter((i) => i.userId === userId)) {
+    const blob = `${p.title} ${p.authors.join(' ')} ${p.abstract} ${p.venue} ${p.keywords.join(' ')}`.toLowerCase();
+    if (blob.includes(q)) {
+      results.push({ id: p.id, module: 'library', title: p.title, snippet: makeSnippet(p.abstract || p.venue), meta: `Library · ${p.year || 'n.d.'}` });
+    }
+  }
+  for (const r of readCollection<ReferenceRecord>('references').filter((i) => i.userId === userId)) {
+    const blob = `${r.title} ${r.authors.join(' ')} ${r.citeKey} ${r.doi} ${r.notes}`.toLowerCase();
