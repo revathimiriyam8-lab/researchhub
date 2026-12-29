@@ -136,3 +136,72 @@
   --border-action-primary: var(--core-primary-500);
   --border-focus: var(--core-primary-500);
   --border-error: var(--core-red-500);
+
+  --action-primary: var(--core-primary-500);
+  --action-primary-hover: var(--core-primary-600);
+  --action-primary-click: var(--core-primary-700);
+  --action-primary-disabled: var(--core-primary-200);
+  --action-secondary: #faf8f4;
+  --action-secondary-hover: var(--core-secondary-150);
+  --action-error: var(--core-red-700);
+  --action-error-hover: var(--core-red-800);
+
+  --text-primary: #252529;
+  --text-secondary: #4e4b4d;
+  --text-tertiary: #666059;
+  --text-inverted: #f8f6f2;
+  --text-accent: #8a6432;
+  --text-brand: var(--core-primary-500);
+  --text-error: var(--core-red-700);
+  --text-success: var(--core-green-700);
+  --text-warning: var(--core-yellow-700);
+
+  --hero-grad-from: #000000;
+  --hero-grad-to: #666666;
+}
+
+.dark {
+  /* Layer 2: Color System (Dark mode — restricted allowed dark backgrounds) */
+  --surface-canvas: #181818;
+  --surface-primary: #1f1f1f;
+  --surface-primary-hover: #272727;
+  --surface-primary-selected: #313131;
+  --surface-secondary: #272727;
+  --surface-secondary-hover: #313131;
+  --surface-tertiary: #313131;
+  --surface-nav: rgba(24, 24, 24, 0.86);
+  --surface-inverted: #f2eee6;
+  --surface-accent-subtle: #2b1f10;
+  --surface-info-subtle: #251b29;
+  --surface-error-subtle: #2e1918;
+  --surface-success-subtle: #182920;
+  --surface-warning-subtle: #2c2414;
+
+  --border-primary: #313131;
+  --border-subtle: #272727;
+  --border-strong: #4e4b4d;
+  --border-action-primary: var(--core-primary-350);
+  --border-focus: var(--core-accent-400);
+  --border-error: #d97a73;
+
+  --action-primary: var(--core-primary-400);
+  --action-primary-hover: var(--core-primary-350);
+  --action-primary-click: var(--core-primary-500);
+  --action-primary-disabled: #313131;
+  --action-secondary: #272727;
+  --action-secondary-hover: #313131;
+  --action-error: #8f352e;
+  --action-error-hover: #752923;
+
+  --text-primary: #f2eee6;
+  --text-secondary: #cbc5bb;
+  --text-tertiary: #9e978d;
+  --text-inverted: #181818;
+  --text-accent: #d8ae74;
+  --text-brand: #c9b5d2;
+  --text-error: #e79690;
+  --text-success: #86c79e;
+  --text-warning: #e0bd78;
+
+  --hero-grad-from: #ffffff;
+  --hero-grad-to: #9b9b9b;
