@@ -304,3 +304,79 @@ export function buildStarterTemplates(userId: string): StarterTemplateBundle {
   const csvContent = [
     'run_id,condition,response_time_ms,accuracy_pct,notes',
     'R01,baseline,412,86.4,initial run',
+    'R02,baseline,398,87.1,calibrated',
+    'R03,baseline,425,85.0,ambient check',
+    'R04,structured,318,92.3,indexed workflow',
+    'R05,structured,304,93.8,repeat check',
+    'R06,structured,329,91.5,final check',
+  ].join('\n');
+  const saved = saveUserFile(userId, 'template_observations.csv', Buffer.from(csvContent, 'utf-8'));
+  const parsed = parseCsvText(csvContent);
+  const datasets: DatasetRecord[] = [
+    {
+      id: uid('data'),
+      userId,
+      projectId,
+      name: 'Template Observation Table (Synthetic)',
+      description:
+        'A synthetic CSV table illustrating local column profiling, descriptive statistics, and chart plotting. Upload your own CSV files at any time.',
+      originalFileName: saved.safeOriginalName,
+      storedName: saved.storedName,
+      rowCount: parsed.rows.length,
+      columns: parsed.columns,
+      stats: profileDatasetColumns(parsed.columns, parsed.rows),
+      previewRows: parsed.rows,
+      createdAt: now,
+      updatedAt: now,
+    },
+  ];
+
+  const writingSections: WritingSection[] = [
+    {
+      id: uid('wrt'),
+      userId,
+      projectId,
+      documentTitle: 'Draft Manuscript (Template)',
+      sectionTitle: '1. Introduction and Scope',
+      outline: 'State the context, narrow the open question, and outline the structure of the report.',
+      content:
+        'Begin drafting your introduction here. Keep every factual claim linked to a reference record stored inside your local bibliography manager so exported drafts remain traceable.',
+      order: 1,
+      targetWords: 450,
+      status: 'outline',
+      linkedReferenceIds: [refId],
+      createdAt: now,
+      updatedAt: now,
+    },
+    {
+      id: uid('wrt'),
+      userId,
+      projectId,
+      documentTitle: 'Draft Manuscript (Template)',
+      sectionTitle: '2. Methodology Summary',
+      outline: 'Describe design choices, variables, data collection procedures, and analytical boundaries.',
+      content: '',
+      order: 2,
+      targetWords: 600,
+      status: 'outline',
+      linkedReferenceIds: [],
+      createdAt: now,
+      updatedAt: now,
+    },
+  ];
+
+  return {
+    projects,
+    papers,
+    references,
+    readingItems,
+    notes,
+    reviews,
+    questions,
+    methodologies,
+    experiments,
+    tasks,
+    datasets,
+    writingSections,
+  };
+}
