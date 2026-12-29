@@ -257,3 +257,89 @@ app.put('/api/settings/profile', requireAuth, (req: AuthenticatedRequest, res) =
     updatedAt: new Date().toISOString(),
   };
   writeCollection('users', users);
+  logActivity(req.authUser!.id, 'Settings', 'updated', 'Updated researcher profile');
+  res.json({ user: toPublicUser(users[idx]) });
+});
+
+app.put('/api/settings/password', requireAuth, (req: AuthenticatedRequest, res) => {
+  const schema = z.object({
+    currentPassword: z.string().min(1, 'Enter your current password.'),
+    newPassword: z.string().min(8, 'New password must be at least 8 characters.').max(128),
+  });
+  const parsed = schema.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ error: parsed.error.issues[0]?.message || 'Invalid password input.' });
+    return;
+  }
+  const users = readCollection<StoredUser>('users');
+  const idx = users.findIndex((u) => u.id === req.authUser!.id);
+  if (idx === -1 || !verifyPassword(parsed.data.currentPassword, users[idx].passwordSalt, users[idx].passwordHash)) {
+    res.status(401).json({ error: 'Current password did not match.' });
+    return;
+  }
+  const { salt, hash } = hashPassword(parsed.data.newPassword);
+  users[idx].passwordSalt = salt;
+  users[idx].passwordHash = hash;
+  users[idx].updatedAt = new Date().toISOString();
+  writeCollection('users', users);
+  logActivity(req.authUser!.id, 'Settings', 'updated', 'Updated account password');
+  res.json({ ok: true });
+});
+
+app.put('/api/settings/preferences', requireAuth, (req: AuthenticatedRequest, res) => {
+  const schema = z.object({
+    citationStyle: z.enum(['apa', 'mla', 'chicago', 'ieee', 'harvard', 'bibtex']),
+    theme: z.enum(['light', 'dark']),
+    compactTables: z.boolean().optional(),
+    autoBackupOnExport: z.boolean().optional(),
+    defaultProjectId: z.string().max(80).optional(),
+  });
+  const parsed = schema.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ error: 'Invalid preferences.' });
+    return;
+  }
+  const all = readCollection<UserSettings>('settings');
+  const idx = all.findIndex((s) => s.userId === req.authUser!.id);
+  const current = getOrCreateSettings(req.authUser!.id);
+  const updated: UserSettings = {
+    ...current,
+    ...parsed.data,
+    userId: req.authUser!.id,
+    updatedAt: new Date().toISOString(),
+  };
+  if (idx === -1) all.push(updated);
+  else all[idx] = updated;
+  writeCollection('settings', all);
+  res.json({ settings: updated });
+});
+
+// Starter templates (strictly non-fabricated placeholders)
+app.post('/api/templates/load', requireAuth, (req: AuthenticatedRequest, res) => {
+  const userId = req.authUser!.id;
+  const bundle = buildStarterTemplates(userId);
+  const append = <T,>(name: CollectionName, additions: T[]) => {
+    const existing = readCollection<T>(name);
+    writeCollection(name, [...additions, ...existing]);
+  };
+  append('projects', bundle.projects);
+  append('papers', bundle.papers);
+  append('references', bundle.references);
+  append('readingItems', bundle.readingItems);
+  append('notes', bundle.notes);
+  append('reviews', bundle.reviews);
+  append('questions', bundle.questions);
+  append('methodologies', bundle.methodologies);
+  append('experiments', bundle.experiments);
+  append('tasks', bundle.tasks);
+  append('datasets', bundle.datasets);
+  append('writingSections', bundle.writingSections);
+  logActivity(userId, 'Workspace', 'imported', 'Loaded starter template structure');
+  res.status(201).json({ workspace: buildWorkspace(userId) });
+});
+
+// User-scoped generic CRUD endpoints
+function registerCrudRoutes(
+  routeSlug: string,
+  collection: CollectionName,
+  prefix: string,
