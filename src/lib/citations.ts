@@ -211,3 +211,74 @@ export interface ParsedReferenceInput {
   entryType: ReferenceRecord['entryType'];
   citeKey: string;
   title: string;
+  authors: string[];
+  year: string;
+  venue: string;
+  volume: string;
+  issue: string;
+  pages: string;
+  publisher: string;
+  doi: string;
+  url: string;
+  tags: string[];
+  notes: string;
+  abstract?: string;
+}
+
+export function parseBibTeX(raw: string): ParsedReferenceInput[] {
+  const entries: ParsedReferenceInput[] = [];
+  const blocks = raw
+    .split(/@(?=[a-zA-Z]+\s*\{)/)
+    .map((b) => b.trim())
+    .filter(Boolean);
+
+  for (const block of blocks) {
+    const headerMatch = block.match(/^([a-zA-Z]+)\s*\{\s*([^,]+),([\s\S]*)\}$/);
+    if (!headerMatch) continue;
+    const rawType = headerMatch[1].toLowerCase();
+    const citeKey = headerMatch[2].trim();
+    const body = headerMatch[3];
+
+    const entryType: ReferenceRecord['entryType'] =
+      rawType === 'article' ||
+      rawType === 'book' ||
+      rawType === 'inproceedings' ||
+      rawType === 'thesis' ||
+      rawType === 'report'
+        ? rawType
+        : rawType === 'phdthesis' || rawType === 'mastersthesis'
+          ? 'thesis'
+          : rawType === 'conference'
+            ? 'inproceedings'
+            : 'misc';
+
+    const fields: Record<string, string> = {};
+    const fieldRegex = /([a-zA-Z_]+)\s*=\s*(?:\{((?:[^{}]|\{[^{}]*\})*)\}|"([^"]*)"|([0-9]+))/g;
+    let match: RegExpExecArray | null;
+    while ((match = fieldRegex.exec(body)) !== null) {
+      const k = match[1].toLowerCase();
+      const v = (match[2] ?? match[3] ?? match[4] ?? '')
+        .replace(/\s+/g, ' ')
+        .replace(/[{}]/g, '')
+        .trim();
+      fields[k] = v;
+    }
+
+    const authors = fields.author
+      ? fields.author
+          .split(/\s+and\s+/i)
+          .map((a) => a.trim())
+          .filter(Boolean)
+      : [];
+    const title = fields.title || '';
+    if (!title) continue;
+
+    entries.push({
+      entryType,
+      citeKey: citeKey || generateCiteKey(authors, fields.year || '', title),
+      title,
+      authors,
+      year: fields.year || '',
+      venue: fields.journal || fields.booktitle || '',
+      volume: fields.volume || '',
+      issue: fields.number || '',
