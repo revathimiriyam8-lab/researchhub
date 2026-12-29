@@ -198,3 +198,70 @@ export interface ExperimentLog {
   attachments: AttachmentMeta[];
   createdAt: string;
   updatedAt: string;
+}
+
+export interface ResearchTask {
+  id: string;
+  userId: string;
+  projectId: string;
+  title: string;
+  description: string;
+  status: TaskStatus;
+  priority: TaskPriority;
+  startDate: string;
+  dueDate: string;
+  milestone: boolean;
+  dependencyIds: string[];
+  tags: string[];
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface DatasetColumnStat {
+  name: string;
+  type: 'numeric' | 'categorical';
+  total: number;
+  missing: number;
+  unique: number;
+  mean?: number;
+  median?: number;
+  min?: number;
+  max?: number;
+  stdDev?: number;
+  sampleValues: string[];
+}
+
+export interface DatasetRecord {
+  id: string;
+  userId: string;
+  projectId: string;
+  name: string;
+  description: string;
+  originalFileName: string;
+  storedName: string;
+  rowCount: number;
+  columns: string[];
+  stats: DatasetColumnStat[];
+  previewRows: Record<string, string | number>[];
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface WritingSection {
+  id: string;
+  userId: string;
+  projectId: string;
+  documentTitle: string;
+  sectionTitle: string;
+  outline: string;
+  content: string;
+  order: number;
+  targetWords: number;
+  status: 'outline' | 'drafting' | 'revising' | 'final';
+  linkedReferenceIds: string[];
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface UserSettings {
+  userId: string;
