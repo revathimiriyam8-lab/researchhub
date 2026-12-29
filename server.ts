@@ -343,3 +343,89 @@ function registerCrudRoutes(
   routeSlug: string,
   collection: CollectionName,
   prefix: string,
+  moduleLabel: string,
+  titleField: string
+): void {
+  app.get(`/api/${routeSlug}`, requireAuth, (req: AuthenticatedRequest, res) => {
+    const records = readCollection<Record<string, unknown>>(collection).filter(
+      (r) => r.userId === req.authUser!.id
+    );
+    res.json({ items: records });
+  });
+
+  app.post(`/api/${routeSlug}`, requireAuth, (req: AuthenticatedRequest, res) => {
+    if (!req.body || typeof req.body !== 'object' || Array.isArray(req.body)) {
+      res.status(400).json({ error: 'Invalid record payload.' });
+      return;
+    }
+    const now = new Date().toISOString();
+    const record: Record<string, unknown> = {
+      ...req.body,
+      id: uid(prefix),
+      userId: req.authUser!.id,
+      createdAt: now,
+      updatedAt: now,
+    };
+    const records = readCollection<Record<string, unknown>>(collection);
+    records.unshift(record);
+    writeCollection(collection, records);
+    const label = typeof record[titleField] === 'string' && record[titleField]
+      ? String(record[titleField])
+      : moduleLabel;
+    logActivity(req.authUser!.id, moduleLabel, 'created', `Added ${label}`);
+    res.status(201).json({ item: record });
+  });
+
+  app.put(`/api/${routeSlug}/:id`, requireAuth, (req: AuthenticatedRequest, res) => {
+    const id = req.params.id;
+    const records = readCollection<Record<string, unknown>>(collection);
+    const idx = records.findIndex((r) => r.id === id && r.userId === req.authUser!.id);
+    if (idx === -1) {
+      res.status(404).json({ error: 'Record not found.' });
+      return;
+    }
+    const existing = records[idx];
+    const updated: Record<string, unknown> = {
+      ...existing,
+      ...req.body,
+      id: existing.id,
+      userId: req.authUser!.id,
+      createdAt: existing.createdAt,
+      updatedAt: new Date().toISOString(),
+    };
+    records[idx] = updated;
+    writeCollection(collection, records);
+    const label = typeof updated[titleField] === 'string' && updated[titleField]
+      ? String(updated[titleField])
+      : moduleLabel;
+    logActivity(req.authUser!.id, moduleLabel, 'updated', `Updated ${label}`);
+    res.json({ item: updated });
+  });
+
+  app.delete(`/api/${routeSlug}/:id`, requireAuth, (req: AuthenticatedRequest, res) => {
+    const id = req.params.id;
+    const records = readCollection<Record<string, unknown>>(collection);
+    const idx = records.findIndex((r) => r.id === id && r.userId === req.authUser!.id);
+    if (idx === -1) {
+      res.status(404).json({ error: 'Record not found.' });
+      return;
+    }
+    const [removed] = records.splice(idx, 1);
+    writeCollection(collection, records);
+    const label = typeof removed[titleField] === 'string' && removed[titleField]
+      ? String(removed[titleField])
+      : moduleLabel;
+    logActivity(req.authUser!.id, moduleLabel, 'deleted', `Removed ${label}`);
+    res.json({ ok: true, id });
+  });
+}
+
+registerCrudRoutes('projects', 'projects', 'proj', 'Projects', 'title');
+registerCrudRoutes('papers', 'papers', 'pap', 'Library', 'title');
+registerCrudRoutes('references', 'references', 'ref', 'References', 'title');
+registerCrudRoutes('reading', 'readingItems', 'read', 'Reading', 'listName');
+registerCrudRoutes('notes', 'notes', 'note', 'Notes', 'title');
+registerCrudRoutes('reviews', 'reviews', 'rev', 'Literature Review', 'title');
+registerCrudRoutes('questions', 'questions', 'rq', 'Questions', 'statement');
+registerCrudRoutes('methodologies', 'methodologies', 'meth', 'Methodology', 'title');
+registerCrudRoutes('experiments', 'experiments', 'exp', 'Experiments', 'title');
