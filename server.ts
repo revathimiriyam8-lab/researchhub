@@ -84,3 +84,89 @@ function logActivity(userId: string, module: string, action: string, summary: st
     userId,
     module,
     action,
+    summary: summary.slice(0, 180),
+    createdAt: new Date().toISOString(),
+  });
+  const perUser = items.filter((i) => i.userId === userId).slice(0, 40);
+  const others = items.filter((i) => i.userId !== userId);
+  writeCollection('activity', [...perUser, ...others]);
+}
+
+function getOrCreateSettings(userId: string): UserSettings {
+  const all = readCollection<UserSettings>('settings');
+  const existing = all.find((s) => s.userId === userId);
+  if (existing) return existing;
+  const created: UserSettings = {
+    userId,
+    citationStyle: 'apa',
+    theme: 'light',
+    compactTables: false,
+    autoBackupOnExport: false,
+    defaultProjectId: '',
+    updatedAt: new Date().toISOString(),
+  };
+  all.push(created);
+  writeCollection('settings', all);
+  return created;
+}
+
+function buildWorkspace(userId: string): WorkspacePayload | null {
+  const users = readCollection<StoredUser>('users');
+  const storedUser = users.find((u) => u.id === userId);
+  if (!storedUser) return null;
+  const filterMine = <T extends { userId: string }>(name: CollectionName): T[] =>
+    readCollection<T>(name).filter((r) => r.userId === userId);
+
+  return {
+    user: toPublicUser(storedUser),
+    settings: getOrCreateSettings(userId),
+    projects: filterMine<Project>('projects'),
+    papers: filterMine<Paper>('papers'),
+    references: filterMine<ReferenceRecord>('references'),
+    readingItems: filterMine<ReadingItem>('readingItems'),
+    notes: filterMine<ResearchNote>('notes'),
+    reviews: filterMine<LiteratureReviewSection>('reviews'),
+    questions: filterMine<ResearchQuestion>('questions'),
+    methodologies: filterMine<MethodologyPlan>('methodologies'),
+    experiments: filterMine<ExperimentLog>('experiments'),
+    tasks: filterMine<ResearchTask>('tasks'),
+    datasets: filterMine<DatasetRecord>('datasets'),
+    writingSections: filterMine<WritingSection>('writingSections'),
+    activity: filterMine<ActivityEvent>('activity').slice(0, 20),
+    backups: listUserBackups(userId),
+  };
+}
+
+// Health check
+app.get('/api/health', (_req, res) => {
+  res.json({ status: 'ok', storage: 'local-json' });
+});
+
+// Auth routes
+const registerSchema = z.object({
+  name: z.string().trim().min(2, 'Enter your full name.').max(100),
+  email: z.string().trim().email('Enter a valid email address.').max(160),
+  password: z.string().min(8, 'Use a password with at least 8 characters.').max(128),
+  institution: z.string().trim().max(140).optional().default(''),
+  discipline: z.string().trim().max(140).optional().default(''),
+});
+
+const loginSchema = z.object({
+  email: z.string().trim().email('Enter a valid email address.'),
+  password: z.string().min(1, 'Enter your password.'),
+});
+
+app.post('/api/auth/register', (req, res) => {
+  const parsed = registerSchema.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ error: parsed.error.issues[0]?.message || 'Invalid registration details.' });
+    return;
+  }
+  const email = parsed.data.email.toLowerCase();
+  const users = readCollection<StoredUser>('users');
+  if (users.some((u) => u.email.toLowerCase() === email)) {
+    res.status(409).json({ error: 'An account with this email already exists.' });
+    return;
+  }
+  const now = new Date().toISOString();
+  const { salt, hash } = hashPassword(parsed.data.password);
