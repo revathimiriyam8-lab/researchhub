@@ -69,3 +69,74 @@ export function formatCitation(ref: ReferenceRecord, style: CitationStyle): stri
     ? `https://doi.org/${ref.doi.trim().replace(/^https?:\/\/doi\.org\//i, '')}`
     : '';
   const locator = doi || ref.url.trim();
+
+  if (style === 'bibtex') {
+    const key = ref.citeKey.trim() || generateCiteKey(ref.authors, ref.year, ref.title);
+    const fields: Array<[string, string]> = [
+      ['author', ref.authors.join(' and ')],
+      ['title', ref.title],
+      ['year', ref.year],
+      ['journal', ref.entryType === 'article' ? ref.venue : ''],
+      ['booktitle', ref.entryType === 'inproceedings' ? ref.venue : ''],
+      ['publisher', ref.publisher],
+      ['volume', ref.volume],
+      ['number', ref.issue],
+      ['pages', ref.pages],
+      ['doi', ref.doi],
+      ['url', ref.url],
+    ];
+    const body = fields
+      .filter(([, v]) => v && v.trim())
+      .map(([k, v]) => `  ${k} = {${v.trim()}}`)
+      .join(',\n');
+    return `@${ref.entryType || 'article'}{${key},\n${body}\n}`;
+  }
+
+  if (style === 'apa') {
+    return [
+      `${formatAuthorsAPA(ref.authors)} (${year}).`,
+      `${title}.`,
+      venue ? `${venue}${volIssue ? `, ${volIssue}` : ''}${pages ? `, ${pages}` : ''}.` : '',
+      ref.publisher && !venue ? `${ref.publisher}.` : '',
+      locator,
+    ]
+      .filter(Boolean)
+      .join(' ');
+  }
+
+  if (style === 'mla') {
+    return [
+      `${formatAuthorsMLA(ref.authors)}.`,
+      `"${title}."`,
+      venue ? `${venue},` : '',
+      ref.volume ? `vol. ${ref.volume},` : '',
+      ref.issue ? `no. ${ref.issue},` : '',
+      `${year},`,
+      pages ? `pp. ${pages}.` : '',
+      locator ? `${locator}.` : '',
+    ]
+      .filter(Boolean)
+      .join(' ')
+      .replace(/,\s*$/, '.');
+  }
+
+  if (style === 'chicago') {
+    return [
+      `${formatAuthorsMLA(ref.authors)}.`,
+      `${year}.`,
+      `"${title}."`,
+      venue ? `${venue}${volIssue ? ` ${volIssue}` : ''}${pages ? `: ${pages}` : ''}.` : '',
+      ref.publisher && !venue ? `${ref.publisher}.` : '',
+      locator ? `${locator}.` : '',
+    ]
+      .filter(Boolean)
+      .join(' ');
+  }
+
+  if (style === 'ieee') {
+    return [
+      `${formatAuthorsIEEE(ref.authors)},`,
+      `"${title},"`,
+      venue ? `${venue},` : '',
+      ref.volume ? `vol. ${ref.volume},` : '',
+      ref.issue ? `no. ${ref.issue},` : '',
