@@ -318,3 +318,67 @@ export function Modal({
       aria-labelledby="rh-modal-title"
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
+      }}
+    >
+      <div
+        className={`w-full ${wide ? 'max-w-3xl' : 'max-w-xl'} max-h-[90vh] overflow-y-auto bg-[var(--surface-primary)] border border-[var(--border-primary)] rounded-2xl p-6`}
+      >
+        <div className="flex items-center justify-between gap-4 mb-4">
+          <h2 id="rh-modal-title" className="heading-6 text-[var(--text-primary)]">
+            {title}
+          </h2>
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Close dialog"
+            className="p-2 rounded-lg text-[var(--text-secondary)] hover:bg-[var(--surface-primary-hover)] hover:text-[var(--text-primary)] motion-surface cursor-pointer"
+          >
+            <X size={18} weight="regular" />
+          </button>
+        </div>
+        {children}
+      </div>
+    </div>
+  );
+}
+
+export function RevealSection({
+  children,
+  className = '',
+  id,
+}: {
+  children: React.ReactNode;
+  className?: string;
+  id?: string;
+}) {
+  const ref = useRef<HTMLElement>(null);
+  const [visible, setVisible] = useState(false);
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      setVisible(true);
+      return;
+    }
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries[0]?.isIntersecting) {
+          setVisible(true);
+          observer.disconnect();
+        }
+      },
+      { threshold: 0.12 }
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
+  return (
+    <section
+      id={id}
+      ref={ref}
+      className={`reveal-section ${visible ? 'is-visible' : ''} ${className}`}
+    >
+      {children}
+    </section>
