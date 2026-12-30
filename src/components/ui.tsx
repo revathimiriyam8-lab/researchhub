@@ -62,3 +62,67 @@ export function Button({
     <button
       type={type}
       className={`inline-flex items-center justify-center gap-2 whitespace-nowrap shrink-0 cursor-pointer motion-surface active:scale-[0.98] disabled:cursor-not-allowed ${variantStyles[variant]} ${sizeStyles[size]} ${className}`}
+      {...props}
+    >
+      {children}
+    </button>
+  );
+}
+
+export function FieldLabel({
+  htmlFor,
+  children,
+  required,
+}: {
+  htmlFor?: string;
+  children: React.ReactNode;
+  required?: boolean;
+}) {
+  return (
+    <label
+      htmlFor={htmlFor}
+      className="block title-4 text-[var(--text-primary)] mb-1"
+    >
+      {children}
+      {required ? <span className="text-[var(--text-accent)] ml-1">*</span> : null}
+    </label>
+  );
+}
+
+export function Input({
+  className = '',
+  error,
+  ...props
+}: React.InputHTMLAttributes<HTMLInputElement> & { error?: string }) {
+  return (
+    <div>
+      <input
+        className={`w-full rounded-lg bg-[var(--surface-primary)] text-[var(--text-primary)] placeholder:text-[var(--text-tertiary)] body-6 px-3 py-2 min-h-[40px] border motion-surface ${
+          error ? 'border-[var(--border-error)]' : 'border-[var(--border-primary)] hover:border-[var(--border-strong)]'
+        } ${className}`}
+        {...props}
+      />
+      {error ? (
+        <p className="caption-4 text-[var(--text-error)] mt-1 flex items-center gap-1">
+          <WarningCircle size={14} weight="regular" />
+          <span>{error}</span>
+        </p>
+      ) : null}
+    </div>
+  );
+}
+
+export function TextArea({
+  className = '',
+  error,
+  ...props
+}: React.TextareaHTMLAttributes<HTMLTextAreaElement> & { error?: string }) {
+  return (
+    <div>
+      <textarea
+        className={`w-full rounded-lg bg-[var(--surface-primary)] text-[var(--text-primary)] placeholder:text-[var(--text-tertiary)] body-6 px-3 py-2 border motion-surface ${
+          error ? 'border-[var(--border-error)]' : 'border-[var(--border-primary)] hover:border-[var(--border-strong)]'
+        } ${className}`}
+        {...props}
+      />
+      {error ? (
