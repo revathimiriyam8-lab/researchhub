@@ -83,3 +83,88 @@ export function ExperimentsModule({
     e.preventDefault();
     if (!title.trim()) return;
     await onSave(
+      {
+        title: title.trim(),
+        date,
+        status,
+        procedure,
+        observations,
+        results,
+        nextSteps,
+        projectId,
+        methodologyId,
+        tags: editing?.tags || [],
+        attachments: editing?.attachments || [],
+      },
+      editing?.id
+    );
+    setModalOpen(false);
+    setNotice(editing ? 'Experiment log updated.' : 'Experiment log saved.');
+  };
+
+  const handleFileAttach = async (expId: string, file: File) => {
+    setErrorMsg('');
+    if (file.size > 8 * 1024 * 1024) {
+      setErrorMsg('Attachment exceeds the 8 MB limit.');
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = async () => {
+      try {
+        const resultStr = String(reader.result || '');
+        const base64 = resultStr.includes(',') ? resultStr.split(',')[1] : resultStr;
+        await apiRequest(`/api/experiments/${expId}/attachments`, {
+          method: 'POST',
+          body: JSON.stringify({
+            fileName: file.name,
+            mimeType: file.type || 'application/octet-stream',
+            contentBase64: base64,
+          }),
+        });
+        await onRefreshWorkspace();
+        setNotice(`Attached ${file.name} safely to local storage.`);
+      } catch (err) {
+        setErrorMsg(err instanceof Error ? err.message : 'Upload failed.');
+      }
+    };
+    reader.readAsDataURL(file);
+  };
+
+  return (
+    <div className="space-y-6">
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+        <div>
+          <h1 className="heading-4 text-[var(--text-primary)]">Experiment logbook</h1>
+          <p className="body-6 text-[var(--text-secondary)] mt-1">
+            Record trial dates, procedures, observations, outcomes, and safe local attachments.
+          </p>
+        </div>
+        <Button variant="primary" size="sm" onClick={openNew}>
+          <Plus size={16} weight="regular" />
+          <span>New log entry</span>
+        </Button>
+      </div>
+
+      {notice ? <NoticeBanner tone="success" message={notice} onDismiss={() => setNotice('')} /> : null}
+      {errorMsg ? <NoticeBanner tone="error" message={errorMsg} onDismiss={() => setErrorMsg('')} /> : null}
+
+      {experiments.length === 0 ? (
+        <EmptyState
+          title="No experiment logs recorded"
+          description="Log trial runs, setup details, observations, and attach CSV or image outputs stored locally."
+          actionLabel="Log first experiment"
+          onAction={openNew}
+        />
+      ) : (
+        <div className="space-y-5">
+          {experiments.map((ex) => (
+            <Surface key={ex.id} className="p-6 space-y-4">
+              <div className="flex items-start justify-between gap-4">
+                <div>
+                  <h2 className="heading-6 text-[var(--text-primary)]">{ex.title}</h2>
+                  <MetaRow
+                    items={[
+                      ex.date,
+                      ex.status,
+                      methodologies.find((m) => m.id === ex.methodologyId)?.title || '',
+                    ]}
