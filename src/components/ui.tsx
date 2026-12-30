@@ -126,3 +126,67 @@ export function TextArea({
         {...props}
       />
       {error ? (
+        <p className="caption-4 text-[var(--text-error)] mt-1 flex items-center gap-1">
+          <WarningCircle size={14} weight="regular" />
+          <span>{error}</span>
+        </p>
+      ) : null}
+    </div>
+  );
+}
+
+export function Select({
+  className = '',
+  children,
+  ...props
+}: React.SelectHTMLAttributes<HTMLSelectElement>) {
+  return (
+    <select
+      className={`w-full rounded-lg bg-[var(--surface-primary)] text-[var(--text-primary)] body-6 px-3 py-2 min-h-[40px] border border-[var(--border-primary)] hover:border-[var(--border-strong)] motion-surface ${className}`}
+      {...props}
+    >
+      {children}
+    </select>
+  );
+}
+
+export function Surface({
+  children,
+  className = '',
+}: {
+  children: React.ReactNode;
+  className?: string;
+}) {
+  return (
+    <div
+      className={`bg-[var(--surface-primary)] border border-[var(--border-primary)] rounded-2xl ${className}`}
+    >
+      {children}
+    </div>
+  );
+}
+
+export function HairlineDivider({ className = '' }: { className?: string }) {
+  return <div className={`h-px w-full bg-[var(--border-subtle)] ${className}`} role="separator" />;
+}
+
+/**
+ * Unboxed static metadata separated by typographic middots (zero pill enclosures).
+ */
+export function MetaRow({
+  items,
+  className = '',
+}: {
+  items: Array<string | number | undefined | null>;
+  className?: string;
+}) {
+  const clean = items.filter((i) => i !== undefined && i !== null && String(i).trim() !== '');
+  if (clean.length === 0) return null;
+  return (
+    <div className={`flex flex-wrap items-center gap-x-2 gap-y-1 caption-4 text-[var(--text-tertiary)] ${className}`}>
+      {clean.map((item, idx) => (
+        <React.Fragment key={`${idx}-${String(item)}`}>
+          {idx > 0 ? <span aria-hidden="true">·</span> : null}
+          <span className="tabular-nums">{String(item)}</span>
+        </React.Fragment>
+      ))}
