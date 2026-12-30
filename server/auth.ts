@@ -99,3 +99,54 @@ export function clearSessionCookie(res: Response): void {
 
 export function extractAuthenticatedUser(req: Request): UserProfile | null {
   let token: string | undefined;
+  const authHeader = req.headers.authorization;
+  if (authHeader && authHeader.startsWith('Bearer ')) {
+    token = authHeader.slice(7).trim();
+  }
+  if (!token) {
+    const cookies = parseCookies(req.headers.cookie);
+    token = cookies[COOKIE_NAME];
+  }
+  if (!token) return null;
+  const userId = verifyToken(token);
+  if (!userId) return null;
+  const users = readCollection<StoredUser>('users');
+  const found = users.find((u) => u.id === userId);
+  return found ? toPublicUser(found) : null;
+}
+
+export function requireCsrfHeader(req: Request, res: Response, next: NextFunction): void {
+  if (['GET', 'HEAD', 'OPTIONS'].includes(req.method)) {
+    next();
+    return;
+  }
+  const customHeader = req.headers['x-requested-with'];
+  if (customHeader === 'ResearchHub') {
+    next();
+    return;
+  }
+  const origin = req.headers.origin;
+  const host = (req.headers['x-forwarded-host'] as string | undefined) || req.headers.host;
+  if (origin && host) {
+    try {
+      const parsedOrigin = new URL(origin);
+      if (parsedOrigin.host === host) {
+        next();
+        return;
+      }
+    } catch {
+      // fall through to reject
+    }
+  }
+  res.status(403).json({ error: 'Request verification failed. Please reload the page and try again.' });
+}
+
+export function requireAuth(req: AuthenticatedRequest, res: Response, next: NextFunction): void {
+  const user = extractAuthenticatedUser(req);
+  if (!user) {
+    res.status(401).json({ error: 'Please sign in to access your research workspace.' });
+    return;
+  }
+  req.authUser = user;
+  next();
+}
