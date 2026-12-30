@@ -456,3 +456,80 @@ export function MethodologyModule({
       .split('\n')
       .map((line) => line.trim())
       .filter(Boolean)
+      .map((line) => {
+        const [name = '', roleRaw = 'independent', measurement = ''] = line.split('|').map((s) => s.trim());
+        const role: MethodologyVariable['role'] =
+          roleRaw === 'dependent' || roleRaw === 'control' || roleRaw === 'confounding'
+            ? roleRaw
+            : 'independent';
+        return { name, role, measurement };
+      });
+    await onSave(
+      {
+        title: title.trim(),
+        approach,
+        design: design.trim(),
+        sampling: sampling.trim(),
+        controls: controls.trim(),
+        ethicsNotes: ethicsNotes.trim(),
+        procedures: proceduresText.split('\n').map((s) => s.trim()).filter(Boolean),
+        variables,
+        projectId,
+      },
+      editing?.id
+    );
+    setModalOpen(false);
+  };
+
+  return (
+    <div className="space-y-6">
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+        <div>
+          <h1 className="heading-4 text-[var(--text-primary)]">Methodology planner</h1>
+          <p className="body-6 text-[var(--text-secondary)] mt-1">
+            Document research designs, variables, sampling rules, procedures, and controls.
+          </p>
+        </div>
+        <Button variant="primary" size="sm" onClick={openNew}>
+          <Plus size={16} weight="regular" />
+          <span>New plan</span>
+        </Button>
+      </div>
+
+      {methodologies.length === 0 ? (
+        <EmptyState
+          title="No methodology plans yet"
+          description="Outline your experimental design, variables, and repeatable procedures before logging trials."
+          actionLabel="Create plan"
+          onAction={openNew}
+        />
+      ) : (
+        <div className="space-y-6">
+          {methodologies.map((m) => (
+            <Surface key={m.id} className="p-6 space-y-4">
+              <div className="flex items-start justify-between gap-4">
+                <div>
+                  <h2 className="heading-5 text-[var(--text-primary)]">{m.title}</h2>
+                  <MetaRow items={[m.approach, `${m.variables.length} variable(s)`, `${m.procedures.length} step(s)`]} />
+                </div>
+                <div className="flex items-center gap-1">
+                  <button type="button" onClick={() => openEdit(m)} aria-label="Edit plan" className="p-2 rounded-lg text-[var(--text-secondary)] hover:bg-[var(--surface-primary-hover)] cursor-pointer">
+                    <PencilSimple size={16} weight="regular" />
+                  </button>
+                  <button type="button" onClick={() => onDelete(m.id)} aria-label="Delete plan" className="p-2 rounded-lg text-[var(--text-secondary)] hover:bg-[var(--surface-error-subtle)] hover:text-[var(--text-error)] cursor-pointer">
+                    <Trash size={16} weight="regular" />
+                  </button>
+                </div>
+              </div>
+              {m.design ? <p className="body-6 text-[var(--text-secondary)]">{m.design}</p> : null}
+              {m.variables.length > 0 ? (
+                <div className="overflow-x-auto">
+                  <table className="w-full text-left border-collapse">
+                    <thead>
+                      <tr className="border-b border-[var(--border-primary)] caption-3 text-[var(--text-tertiary)]">
+                        <th className="py-2 pr-4">Variable</th>
+                        <th className="py-2 pr-4">Role</th>
+                        <th className="py-2">Measurement</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-[var(--border-subtle)] body-6 text-[var(--text-primary)]">
