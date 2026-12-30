@@ -168,3 +168,88 @@ export function ExperimentsModule({
                       ex.status,
                       methodologies.find((m) => m.id === ex.methodologyId)?.title || '',
                     ]}
+                    className="mt-1"
+                  />
+                </div>
+                <div className="flex items-center gap-1 shrink-0">
+                  <label className="button-xsm px-2.5 py-1.5 rounded-lg bg-[var(--surface-secondary)] border border-[var(--border-primary)] text-[var(--text-primary)] hover:bg-[var(--surface-secondary-hover)] inline-flex items-center gap-1 cursor-pointer">
+                    <Paperclip size={14} weight="regular" />
+                    <span>Attach file</span>
+                    <input
+                      type="file"
+                      className="sr-only"
+                      accept=".csv,.txt,.md,.bib,.ris,.json,.pdf,.png,.jpg,.jpeg"
+                      onChange={(e) => {
+                        const f = e.target.files?.[0];
+                        if (f) handleFileAttach(ex.id, f);
+                        e.target.value = '';
+                      }}
+                    />
+                  </label>
+                  <button type="button" onClick={() => openEdit(ex)} aria-label="Edit log" className="p-2 rounded-lg text-[var(--text-secondary)] hover:bg-[var(--surface-primary-hover)] cursor-pointer">
+                    <PencilSimple size={16} weight="regular" />
+                  </button>
+                  <button type="button" onClick={() => onDelete(ex.id)} aria-label="Delete log" className="p-2 rounded-lg text-[var(--text-secondary)] hover:bg-[var(--surface-error-subtle)] hover:text-[var(--text-error)] cursor-pointer">
+                    <Trash size={16} weight="regular" />
+                  </button>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4 body-6">
+                <div>
+                  <p className="caption-3 text-[var(--text-tertiary)] mb-1">Procedure</p>
+                  <p className="text-[var(--text-primary)] whitespace-pre-wrap">{ex.procedure || 'Not recorded'}</p>
+                </div>
+                <div>
+                  <p className="caption-3 text-[var(--text-tertiary)] mb-1">Observations</p>
+                  <p className="text-[var(--text-primary)] whitespace-pre-wrap">{ex.observations || 'Not recorded'}</p>
+                </div>
+                <div>
+                  <p className="caption-3 text-[var(--text-tertiary)] mb-1">Results</p>
+                  <p className="text-[var(--text-primary)] whitespace-pre-wrap">{ex.results || 'Pending'}</p>
+                </div>
+                <div>
+                  <p className="caption-3 text-[var(--text-tertiary)] mb-1">Next steps</p>
+                  <p className="text-[var(--text-secondary)] whitespace-pre-wrap">{ex.nextSteps || 'None listed'}</p>
+                </div>
+              </div>
+
+              {ex.attachments && ex.attachments.length > 0 ? (
+                <div className="pt-3 border-t border-[var(--border-subtle)] flex flex-wrap gap-2">
+                  {ex.attachments.map((att) => (
+                    <button
+                      key={att.id}
+                      type="button"
+                      onClick={() => downloadExportFile(`/api/files/${encodeURIComponent(att.storedName)}`, att.originalName)}
+                      className="button-xsm px-2.5 py-1 rounded-md bg-[var(--surface-secondary)] border border-[var(--border-subtle)] text-[var(--text-brand)] hover:border-[var(--border-strong)] inline-flex items-center gap-1 cursor-pointer"
+                    >
+                      <Paperclip size={13} weight="regular" />
+                      <span>{att.originalName}</span>
+                    </button>
+                  ))}
+                </div>
+              ) : null}
+            </Surface>
+          ))}
+        </div>
+      )}
+
+      <Modal open={modalOpen} title={editing ? 'Edit experiment log' : 'New experiment log'} onClose={() => setModalOpen(false)} wide>
+        <form onSubmit={submit} className="space-y-4">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div className="sm:col-span-2">
+              <FieldLabel htmlFor="exp-title" required>Experiment title</FieldLabel>
+              <Input id="exp-title" value={title} onChange={(e) => setTitle(e.target.value)} />
+            </div>
+            <div>
+              <FieldLabel htmlFor="exp-date">Date</FieldLabel>
+              <Input id="exp-date" type="date" value={date} onChange={(e) => setDate(e.target.value)} />
+            </div>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <FieldLabel htmlFor="exp-status">Status</FieldLabel>
+              <Select id="exp-status" value={status} onChange={(e) => setStatus(e.target.value as ExperimentLog['status'])}>
+                <option value="planned">Planned</option>
+                <option value="running">Running</option>
+                <option value="completed">Completed</option>
