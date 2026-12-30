@@ -540,3 +540,81 @@ export function LandingPage({
                   <button
                     type="button"
                     aria-expanded={isOpen}
+                    onClick={() => setOpenFaq(isOpen ? null : idx)}
+                    className="w-full py-5 flex items-center justify-between gap-4 text-left cursor-pointer hover:opacity-85 motion-surface"
+                  >
+                    <span className="title-2 text-[var(--text-primary)]">{item.q}</span>
+                    <CaretDown
+                      size={18}
+                      weight="regular"
+                      className={`shrink-0 text-[var(--text-secondary)] motion-surface ${
+                        isOpen ? 'rotate-180' : ''
+                      }`}
+                    />
+                  </button>
+                  {isOpen ? (
+                    <div className="pb-5 pr-8 body-6 text-[var(--text-secondary)]">
+                      {item.a}
+                    </div>
+                  ) : null}
+                </div>
+              );
+            })}
+          </div>
+        </RevealSection>
+
+        {/* Final CTA */}
+        <RevealSection className="max-w-6xl mx-auto px-6 py-20">
+          <Surface className="p-8 md:p-16 text-center flex flex-col items-center gap-4">
+            <h2 className="heading-2 text-[var(--text-primary)] max-w-[680px]">
+              Begin your next study in a calmer space
+            </h2>
+            <p className="body-3 text-[var(--text-secondary)] max-w-xl">
+              Create a local account in seconds. No credit card, no external keys, and complete export access from your first record.
+            </p>
+            <div className="mt-4 flex flex-wrap items-center justify-center gap-3">
+              <Button variant="primary" size="md" onClick={() => onOpenAuth('register')}>
+                <span>Start your workspace</span>
+                <ArrowRight size={16} weight="regular" />
+              </Button>
+              <Button variant="secondary" size="md" onClick={() => onOpenAuth('login')}>
+                Sign in
+              </Button>
+            </div>
+          </Surface>
+        </RevealSection>
+      </main>
+
+      <footer className="max-w-6xl mx-auto px-6 py-12 border-t border-[var(--border-primary)]">
+        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6">
+          <div className="flex items-center gap-2">
+            <BrandMark size={24} />
+            <span className="title-4 text-[var(--text-primary)]">ResearchHub</span>
+            <span className="caption-4 text-[var(--text-tertiary)] ml-2">
+              Organize Knowledge. Advance Discovery.
+            </span>
+          </div>
+          <div className="flex flex-wrap items-center gap-6 caption-2 text-[var(--text-secondary)]">
+            <button
+              type="button"
+              onClick={() => onOpenLegal('privacy')}
+              className="hover:text-[var(--text-primary)] underline-offset-4 hover:underline cursor-pointer"
+            >
+              Privacy policy
+            </button>
+            <button
+              type="button"
+              onClick={() => onOpenLegal('terms')}
+              className="hover:text-[var(--text-primary)] underline-offset-4 hover:underline cursor-pointer"
+            >
+              Terms of use
+            </button>
+            <a href="#top" className="hover:text-[var(--text-primary)] underline-offset-4 hover:underline">
+              Back to top
+            </a>
+          </div>
+        </div>
+      </footer>
+    </div>
+  );
+}
