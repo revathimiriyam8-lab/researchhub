@@ -397,3 +397,83 @@ export function NotesModule({
     setTitle(n.title);
     setFolder(n.folder || 'General');
     setContent(n.content);
+    setTagsText(n.tags.join(', '));
+    setLinkedPaperIds(n.linkedPaperIds || []);
+    setLinkedNoteIds(n.linkedNoteIds || []);
+    setProjectId(n.projectId || '');
+    setModalOpen(true);
+  };
+
+  const submit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!title.trim()) return;
+    await onSave(
+      {
+        title: title.trim(),
+        folder: folder.trim() || 'General',
+        content,
+        tags: tagsText.split(',').map((t) => t.trim()).filter(Boolean),
+        linkedPaperIds,
+        linkedNoteIds,
+        linkedProjectIds: projectId ? [projectId] : [],
+        projectId,
+      },
+      editing?.id
+    );
+    setModalOpen(false);
+  };
+
+  const toggleId = (arr: string[], id: string, setter: (v: string[]) => void) => {
+    setter(arr.includes(id) ? arr.filter((x) => x !== id) : [...arr, id]);
+  };
+
+  return (
+    <div className="space-y-6">
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+        <div>
+          <h1 className="heading-4 text-[var(--text-primary)]">Research notes</h1>
+          <p className="body-6 text-[var(--text-secondary)] mt-1">
+            Structured notes with folders, tags, source links, and bidirectional backlinks.
+          </p>
+        </div>
+        <Button variant="primary" size="sm" onClick={openNew}>
+          <Plus size={16} weight="regular" />
+          <span>New note</span>
+        </Button>
+      </div>
+
+      <div className="flex flex-col sm:flex-row gap-3">
+        <div className="flex-1">
+          <Input type="search" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search note titles, content, or tags" />
+        </div>
+        <div className="sm:w-52">
+          <Select value={folderFilter} onChange={(e) => setFolderFilter(e.target.value)}>
+            <option value="all">All folders</option>
+            {folders.map((f) => (
+              <option key={f} value={f}>{f}</option>
+            ))}
+          </Select>
+        </div>
+      </div>
+
+      {filtered.length === 0 ? (
+        <EmptyState
+          title="No research notes yet"
+          description="Create structured notes and connect them to papers and related notes to build a traceable archive."
+          actionLabel="Create first note"
+          onAction={openNew}
+        />
+      ) : (
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <div className="lg:col-span-4 divide-y divide-[var(--border-subtle)] bg-[var(--surface-primary)] border border-[var(--border-primary)] rounded-2xl overflow-hidden">
+            {filtered.map((n) => (
+              <button
+                key={n.id}
+                type="button"
+                onClick={() => setSelectedId(n.id)}
+                className={`w-full text-left p-4 cursor-pointer motion-surface ${
+                  activeNote?.id === n.id ? 'bg-[var(--surface-primary-selected)]' : 'hover:bg-[var(--surface-primary-hover)]'
+                }`}
+              >
+                <p className="title-4 text-[var(--text-primary)] truncate">{n.title}</p>
+                <MetaRow items={[n.folder || 'General', n.tags.slice(0, 2).join(', ')]} className="mt-1" />
