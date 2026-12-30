@@ -338,3 +338,88 @@ export function TasksModule({
       projectId,
       tags: [],
     });
+    setTitle('');
+    setDescription('');
+    setDependencyIds([]);
+    setMilestone(false);
+    setModalOpen(false);
+  };
+
+  return (
+    <div className="space-y-6">
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+        <div>
+          <h1 className="heading-4 text-[var(--text-primary)]">Tasks and timeline</h1>
+          <p className="body-6 text-[var(--text-secondary)] mt-1">
+            Track research activities, deadlines, milestones, and task dependencies.
+          </p>
+        </div>
+        <Button variant="primary" size="sm" onClick={() => { setProjectId(projects[0]?.id || ''); setModalOpen(true); }}>
+          <Plus size={16} weight="regular" />
+          <span>New task</span>
+        </Button>
+      </div>
+
+      <div className="flex flex-wrap items-center gap-1 p-1 rounded-lg bg-[var(--surface-secondary)] border border-[var(--border-subtle)] w-fit">
+        {(['all', 'todo', 'in_progress', 'blocked', 'done'] as const).map((s) => (
+          <button
+            key={s}
+            type="button"
+            onClick={() => setFilter(s)}
+            className={`button-xsm px-3 py-1.5 rounded-md cursor-pointer capitalize ${
+              filter === s
+                ? 'bg-[var(--surface-primary)] text-[var(--text-primary)] border border-[var(--border-primary)]'
+                : 'text-[var(--text-secondary)]'
+            }`}
+          >
+            {s.replace('_', ' ')}
+          </button>
+        ))}
+      </div>
+
+      {filtered.length === 0 ? (
+        <EmptyState
+          title="No tasks scheduled"
+          description="Add milestones and dated activities to keep literature reviews, experiments, and writing on schedule."
+          actionLabel="Create task"
+          onAction={() => setModalOpen(true)}
+        />
+      ) : (
+        <div className="divide-y divide-[var(--border-subtle)] bg-[var(--surface-primary)] border border-[var(--border-primary)] rounded-2xl">
+          {filtered.map((t) => {
+            const depNames = t.dependencyIds
+              .map((did) => tasks.find((x) => x.id === did)?.title)
+              .filter(Boolean);
+            return (
+              <div key={t.id} className="p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div className="space-y-1 min-w-0">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <p className={`title-3 ${t.status === 'done' ? 'line-through text-[var(--text-tertiary)]' : 'text-[var(--text-primary)]'}`}>
+                      {t.title}
+                    </p>
+                  </div>
+                  {t.description ? <p className="body-6 text-[var(--text-secondary)]">{t.description}</p> : null}
+                  <MetaRow
+                    items={[
+                      t.milestone ? 'Milestone' : 'Task',
+                      t.priority,
+                      t.startDate ? `Start ${t.startDate}` : '',
+                      t.dueDate ? `Due ${t.dueDate}` : 'No due date',
+                      depNames.length > 0 ? `Depends on: ${depNames.join(', ')}` : '',
+                    ]}
+                  />
+                </div>
+                <div className="flex items-center gap-2 shrink-0">
+                  <Select
+                    value={t.status}
+                    onChange={(e) => onSave({ status: e.target.value as TaskStatus }, t.id)}
+                    className="min-w-[130px]"
+                  >
+                    <option value="todo">To do</option>
+                    <option value="in_progress">In progress</option>
+                    <option value="blocked">Blocked</option>
+                    <option value="done">Done</option>
+                  </Select>
+                  <button
+                    type="button"
+                    onClick={() => onDelete(t.id)}
