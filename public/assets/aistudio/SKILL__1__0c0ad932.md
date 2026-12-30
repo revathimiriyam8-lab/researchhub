@@ -135,3 +135,71 @@ Never rebuild the whole page on each iteration. Section by section keeps control
 ## A8. Pitfalls
 
 - Too many CTAs above the fold
+- Vague value prop: "streamline", "optimize"
+- A large feature list with no outcomes
+- Proof buried at the bottom
+- Mobile layout that breaks readability
+- No clear next step
+
+---
+
+# PART B — Visual system
+
+Every visual value must resolve through these rules instead of being invented ad hoc.
+
+## B1. Typography
+
+### Fonts
+
+**Use:** Geist, Manrope, Geist Mono, Poppins.
+
+**Never use:** Inter, Roboto, Arial, Open Sans, Helvetica.
+
+**Never use italic fonts** anywhere in the interface.
+
+**One typeface per site.** Do not pair two fonts unless the prompt explicitly asks for it. Geist Mono is allowed alongside a primary font only for code, data, or numeric UI where a monospace is functionally required.
+
+**Never use ultra bold weights** (900 / black). Cap at semibold or bold.
+
+### Copy rules
+
+**No hyphens in text.** Do not use `-` inside body copy, headings, or labels. Rewrite the phrase instead.
+
+**No orphaned words.** A single word must never sit alone on the last line. Apply `text-wrap: balance` for headings and `text-wrap: pretty` for body copy.
+
+### Type scale
+
+Always resolve font sizes to Tailwind's default type scale. Never leave arbitrary values in place, including `text-[19px]`, `font-size: 22px`, or `1.4rem`.
+
+If an existing size does not land exactly on a step, snap it to the **closest step below**, taking both the size and its paired line height.
+
+| Class | Size | Line height |
+|---|---|---|
+| `text-xs` | 12px (0.75rem) | 16px |
+| `text-sm` | 14px (0.875rem) | 20px |
+| `text-base` | 16px (1rem) | 24px |
+| `text-lg` | 18px (1.125rem) | 28px |
+| `text-xl` | 20px (1.25rem) | 28px |
+| `text-2xl` | 24px (1.5rem) | 32px |
+| `text-3xl` | 30px (1.875rem) | 36px |
+| `text-4xl` | 36px (2.25rem) | 40px |
+| `text-5xl` | 48px (3rem) | 1 |
+| `text-6xl` | 60px (3.75rem) | 1 |
+| `text-7xl` | 72px (4.5rem) | 1 |
+| `text-8xl` | 96px (6rem) | 1 |
+| `text-9xl` | 128px (8rem) | 1 |
+
+Do not combine scale snapping with independently set custom line heights elsewhere in an audit. Tracking and line height may only be adjusted **within** the value the matched step already provides, so the two rules never fight each other.
+
+### Text styles
+
+Every piece of text uses one of these named styles. Never style text with a loose size and weight. Use the names exactly as written, including capitalization.
+
+| Style | Scale step | Size / line height | Weight |
+|---|---|---|---|
+| Heading 1 | `text-6xl` | 60 / 60 | Semibold |
+| Heading 2 | `text-5xl` | 48 / 48 | Semibold |
+| Heading 3 | `text-4xl` | 36 / 40 | Semibold |
+| Heading 4 | `text-3xl` | 30 / 36 | Semibold |
+| Heading 5 | `text-2xl` | 24 / 32 | Semibold |
+| Heading 6 | `text-xl` | 20 / 28 | Semibold |
