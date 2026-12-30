@@ -86,3 +86,90 @@ export function ExportCenterModule({
         </Surface>
 
         <Surface className="p-6 flex flex-col justify-between gap-4">
+          <div>
+            <h2 className="title-2 text-[var(--text-primary)]">Spreadsheet CSV exports</h2>
+            <p className="body-6 text-[var(--text-secondary)] mt-2">
+              Download structured tables for spreadsheet review or external plotting tools.
+            </p>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            {(['projects', 'papers', 'references', 'notes', 'tasks', 'experiments'] as const).map((k) => (
+              <Button
+                key={k}
+                variant="secondary"
+                size="xsm"
+                onClick={() => triggerDownload(`/api/export/csv/${k}`, `researchhub_${k}.csv`)}
+                className="capitalize"
+              >
+                {k}
+              </Button>
+            ))}
+          </div>
+        </Surface>
+      </div>
+
+      <Surface className="p-6 space-y-4 no-print">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <h2 className="heading-6 text-[var(--text-primary)]">Printable reports and summaries</h2>
+            <p className="caption-2 text-[var(--text-secondary)] mt-1">
+              Preview formatted output below, then click Print report to save as PDF.
+            </p>
+          </div>
+          <div className="flex flex-wrap items-center gap-2">
+            <Button variant={reportView === 'project' ? 'primary' : 'secondary'} size="sm" onClick={() => setReportView('project')}>
+              Project summary
+            </Button>
+            <Button variant={reportView === 'bibliography' ? 'primary' : 'secondary'} size="sm" onClick={() => setReportView('bibliography')}>
+              Bibliography
+            </Button>
+            <Button variant={reportView === 'reading' ? 'primary' : 'secondary'} size="sm" onClick={() => setReportView('reading')}>
+              Reading notes
+            </Button>
+            <Button
+              variant="secondary"
+              size="sm"
+              onClick={async () => {
+                await onCreateBackup();
+                setNotice('Saved a new dated local JSON snapshot backup.');
+              }}
+            >
+              <Archive size={16} weight="regular" />
+              <span>Create backup</span>
+            </Button>
+          </div>
+        </div>
+      </Surface>
+
+      {reportView !== 'none' ? (
+        <Surface className="p-8 space-y-6 print-container">
+          <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[var(--border-primary)] pb-4">
+            <div>
+              <h2 className="heading-5 text-[var(--text-primary)]">
+                {reportView === 'project'
+                  ? 'ResearchHub project summary report'
+                  : reportView === 'bibliography'
+                    ? `Formatted bibliography (${bibStyle.toUpperCase()})`
+                    : 'Reading summaries and annotations'}
+              </h2>
+              <MetaRow items={[workspace.user.name, new Date().toLocaleDateString(), 'Offline local archive']} />
+            </div>
+            <div className="flex items-center gap-2 no-print">
+              {reportView === 'bibliography' ? (
+                <Select value={bibStyle} onChange={(e) => setBibStyle(e.target.value as CitationStyle)} className="w-32">
+                  <option value="apa">APA</option>
+                  <option value="mla">MLA</option>
+                  <option value="chicago">Chicago</option>
+                  <option value="ieee">IEEE</option>
+                  <option value="harvard">Harvard</option>
+                  <option value="bibtex">BibTeX</option>
+                </Select>
+              ) : null}
+              <Button variant="primary" size="sm" onClick={() => window.print()}>
+                <Printer size={16} weight="regular" />
+                <span>Print report</span>
+              </Button>
+            </div>
+          </div>
+
+          {reportView === 'project' ? (
