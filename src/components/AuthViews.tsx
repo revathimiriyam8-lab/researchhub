@@ -115,3 +115,62 @@ export function AuthView({ mode, onSwitchMode, onBack, onSuccess }: AuthViewProp
                   />
                 </div>
               ) : null}
+
+              <div>
+                <FieldLabel htmlFor="auth-email" required>
+                  Email address
+                </FieldLabel>
+                <Input
+                  id="auth-email"
+                  type="email"
+                  autoComplete="email"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  placeholder="researcher@institution.edu"
+                  error={errors.email}
+                />
+              </div>
+
+              <div>
+                <FieldLabel htmlFor="auth-password" required>
+                  Password
+                </FieldLabel>
+                <div className="relative">
+                  <Input
+                    id="auth-password"
+                    type={showPassword ? 'text' : 'password'}
+                    autoComplete={mode === 'login' ? 'current-password' : 'new-password'}
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    placeholder={mode === 'register' ? 'Minimum 8 characters' : 'Enter your password'}
+                    error={errors.password}
+                    className="pr-10"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword((prev) => !prev)}
+                    aria-label={showPassword ? 'Hide password' : 'Show password'}
+                    className="absolute right-2 top-2 p-1.5 rounded text-[var(--text-tertiary)] hover:text-[var(--text-primary)] cursor-pointer"
+                  >
+                    {showPassword ? <EyeSlash size={18} weight="regular" /> : <Eye size={18} weight="regular" />}
+                  </button>
+                </div>
+              </div>
+
+              {mode === 'register' ? (
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <FieldLabel htmlFor="auth-inst">Institution</FieldLabel>
+                    <Input
+                      id="auth-inst"
+                      type="text"
+                      value={institution}
+                      onChange={(e) => setInstitution(e.target.value)}
+                      placeholder="Optional"
+                    />
+                  </div>
+                  <div>
+                    <FieldLabel htmlFor="auth-disc">Field of study</FieldLabel>
+                    <Input
+                      id="auth-disc"
+                      type="text"
