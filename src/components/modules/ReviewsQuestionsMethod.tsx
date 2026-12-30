@@ -304,3 +304,79 @@ export function QuestionsModule({
             key={k}
             type="button"
             onClick={() => setKindFilter(k)}
+            className={`button-xsm px-3 py-1.5 rounded-md cursor-pointer capitalize ${
+              kindFilter === k
+                ? 'bg-[var(--surface-primary)] text-[var(--text-primary)] border border-[var(--border-primary)]'
+                : 'text-[var(--text-secondary)]'
+            }`}
+          >
+            {k}
+          </button>
+        ))}
+      </div>
+
+      {filtered.length === 0 ? (
+        <EmptyState
+          title="No research questions recorded"
+          description="Clarify your central inquiry, hypotheses, and assumptions before designing experiments."
+          actionLabel="Add question"
+          onAction={() => setModalOpen(true)}
+        />
+      ) : (
+        <div className="divide-y divide-[var(--border-subtle)] bg-[var(--surface-primary)] border border-[var(--border-primary)] rounded-2xl">
+          {filtered.map((q) => (
+            <div key={q.id} className="p-5 flex items-start justify-between gap-4">
+              <div className="space-y-1">
+                <MetaRow items={[q.kind, q.status]} />
+                <p className="title-3 text-[var(--text-primary)]">{q.statement}</p>
+                {q.rationale ? <p className="body-6 text-[var(--text-secondary)]">{q.rationale}</p> : null}
+              </div>
+              <div className="flex items-center gap-2 shrink-0">
+                <Select
+                  value={q.status}
+                  onChange={(e) => onSave({ status: e.target.value as ResearchQuestion['status'] }, q.id)}
+                  className="min-w-[120px]"
+                >
+                  <option value="open">Open</option>
+                  <option value="testing">Testing</option>
+                  <option value="supported">Supported</option>
+                  <option value="revised">Revised</option>
+                  <option value="rejected">Rejected</option>
+                </Select>
+                <button
+                  type="button"
+                  onClick={() => onDelete(q.id)}
+                  aria-label="Delete entry"
+                  className="p-2 rounded-lg text-[var(--text-secondary)] hover:bg-[var(--surface-error-subtle)] hover:text-[var(--text-error)] cursor-pointer"
+                >
+                  <Trash size={16} weight="regular" />
+                </button>
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+
+      <Modal open={modalOpen} title="Add research framing entry" onClose={() => setModalOpen(false)}>
+        <form onSubmit={submit} className="space-y-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <FieldLabel htmlFor="rq-kind">Type</FieldLabel>
+              <Select id="rq-kind" value={kind} onChange={(e) => setKind(e.target.value as ResearchQuestion['kind'])}>
+                <option value="question">Research question</option>
+                <option value="hypothesis">Hypothesis</option>
+                <option value="objective">Objective</option>
+                <option value="assumption">Assumption</option>
+              </Select>
+            </div>
+            <div>
+              <FieldLabel htmlFor="rq-status">Status</FieldLabel>
+              <Select id="rq-status" value={status} onChange={(e) => setStatus(e.target.value as ResearchQuestion['status'])}>
+                <option value="open">Open</option>
+                <option value="testing">Testing</option>
+                <option value="supported">Supported</option>
+                <option value="revised">Revised</option>
+                <option value="rejected">Rejected</option>
+              </Select>
+            </div>
+          </div>
