@@ -174,3 +174,61 @@ export function AuthView({ mode, onSwitchMode, onBack, onSuccess }: AuthViewProp
                     <Input
                       id="auth-disc"
                       type="text"
+                      value={discipline}
+                      onChange={(e) => setDiscipline(e.target.value)}
+                      placeholder="Optional"
+                    />
+                  </div>
+                </div>
+              ) : null}
+
+              <Button type="submit" variant="primary" size="md" className="w-full" disabled={submitting}>
+                {submitting
+                  ? mode === 'login'
+                    ? 'Signing in'
+                    : 'Creating account'
+                  : mode === 'login'
+                    ? 'Sign in'
+                    : 'Create workspace'}
+              </Button>
+            </form>
+
+            <div className="mt-6 pt-4 border-t border-[var(--border-subtle)] text-center body-6 text-[var(--text-secondary)]">
+              {mode === 'login' ? (
+                <>
+                  New to ResearchHub?{' '}
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setErrors({});
+                      setServerError('');
+                      onSwitchMode('register');
+                    }}
+                    className="title-4 text-[var(--text-brand)] underline underline-offset-4 cursor-pointer"
+                  >
+                    Create an account
+                  </button>
+                </>
+              ) : (
+                <>
+                  Already have an account?{' '}
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setErrors({});
+                      setServerError('');
+                      onSwitchMode('login');
+                    }}
+                    className="title-4 text-[var(--text-brand)] underline underline-offset-4 cursor-pointer"
+                  >
+                    Sign in
+                  </button>
+                </>
+              )}
+            </div>
+          </Surface>
+        </div>
+      </main>
+    </div>
+  );
+}
