@@ -240,3 +240,84 @@ export function LibraryModule({
         <form onSubmit={submit} className="space-y-4">
           <div>
             <FieldLabel htmlFor="pap-title" required>Title</FieldLabel>
+            <Input id="pap-title" value={title} onChange={(e) => setTitle(e.target.value)} error={error} />
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <FieldLabel htmlFor="pap-authors">Authors (separate with semicolons or commas)</FieldLabel>
+              <Input id="pap-authors" value={authorsText} onChange={(e) => setAuthorsText(e.target.value)} />
+            </div>
+            <div>
+              <FieldLabel htmlFor="pap-project">Project</FieldLabel>
+              <Select id="pap-project" value={projectId} onChange={(e) => setProjectId(e.target.value)}>
+                <option value="">Unassigned</option>
+                {projects.map((p) => (
+                  <option key={p.id} value={p.id}>{p.title}</option>
+                ))}
+              </Select>
+            </div>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div>
+              <FieldLabel htmlFor="pap-year">Year</FieldLabel>
+              <Input id="pap-year" value={year} onChange={(e) => setYear(e.target.value)} placeholder="2026" />
+            </div>
+            <div>
+              <FieldLabel htmlFor="pap-date">Publication date</FieldLabel>
+              <Input id="pap-date" type="date" value={publicationDate} onChange={(e) => setPublicationDate(e.target.value)} />
+            </div>
+            <div>
+              <FieldLabel htmlFor="pap-venue">Journal or venue</FieldLabel>
+              <Input id="pap-venue" value={venue} onChange={(e) => setVenue(e.target.value)} />
+            </div>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <FieldLabel htmlFor="pap-doi">DOI (stored locally only)</FieldLabel>
+              <Input id="pap-doi" value={doi} onChange={(e) => setDoi(e.target.value)} />
+            </div>
+            <div>
+              <FieldLabel htmlFor="pap-url">Source URL</FieldLabel>
+              <Input id="pap-url" type="url" value={url} onChange={(e) => setUrl(e.target.value)} />
+            </div>
+          </div>
+          <div>
+            <FieldLabel htmlFor="pap-abstract">Abstract</FieldLabel>
+            <TextArea id="pap-abstract" rows={4} value={abstract} onChange={(e) => setAbstract(e.target.value)} />
+          </div>
+          <div>
+            <FieldLabel htmlFor="pap-kw">Keywords (comma separated)</FieldLabel>
+            <Input id="pap-kw" value={keywordsText} onChange={(e) => setKeywordsText(e.target.value)} />
+          </div>
+          <div className="flex justify-end gap-2 pt-2">
+            <Button variant="secondary" size="sm" onClick={() => setModalOpen(false)}>Cancel</Button>
+            <Button type="submit" variant="primary" size="sm">
+              {editing ? 'Save changes' : 'Save paper'}
+            </Button>
+          </div>
+        </form>
+      </Modal>
+    </div>
+  );
+}
+
+export function ReferencesModule({
+  references,
+  projects,
+  defaultStyle,
+  onSave,
+  onDelete,
+  onRefreshWorkspace,
+}: {
+  references: ReferenceRecord[];
+  projects: Project[];
+  defaultStyle: CitationStyle;
+  onSave: (data: Partial<ReferenceRecord>, id?: string) => Promise<void>;
+  onDelete: (id: string) => Promise<void>;
+  onRefreshWorkspace: () => Promise<void>;
+}) {
+  const [style, setStyle] = useState<CitationStyle>(defaultStyle);
+  const [search, setSearch] = useState('');
+  const [modalOpen, setModalOpen] = useState(false);
+  const [importOpen, setImportOpen] = useState(false);
+  const [editing, setEditing] = useState<ReferenceRecord | null>(null);
