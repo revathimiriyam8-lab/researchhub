@@ -1,0 +1,64 @@
+import React, { useEffect, useRef, useState } from 'react';
+import { X, WarningCircle, CheckCircle } from '@phosphor-icons/react';
+
+export function BrandMark({ size = 28 }: { size?: number }) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 32 32"
+      fill="none"
+      aria-hidden="true"
+      className="shrink-0"
+    >
+      <rect width="32" height="32" rx="8" fill="#49384F" />
+      <path
+        d="M9 9h6.5a3.5 3.5 0 0 1 0 7H12v7H9V9Zm3 2.6v1.8h3.2a.9.9 0 0 0 0-1.8H12Zm4.6 5.9 4.2 5.5H24l-4.4-5.7a3 3 0 0 0-3 .2Z"
+        fill="#F2EEE6"
+      />
+      <circle cx="22.5" cy="10.5" r="2.2" fill="#B78A50" />
+    </svg>
+  );
+}
+
+type ButtonVariant = 'primary' | 'secondary' | 'tertiary' | 'error' | 'warning';
+type ButtonSize = 'lg' | 'md' | 'sm' | 'xsm';
+
+interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
+  variant?: ButtonVariant;
+  size?: ButtonSize;
+  children: React.ReactNode;
+}
+
+export function Button({
+  variant = 'primary',
+  size = 'md',
+  className = '',
+  type = 'button',
+  children,
+  ...props
+}: ButtonProps) {
+  const variantStyles: Record<ButtonVariant, string> = {
+    primary:
+      'bg-[var(--action-primary)] text-[#faf8f4] border border-[var(--border-action-primary)] hover:bg-[var(--action-primary-hover)] active:bg-[var(--action-primary-click)] disabled:bg-[var(--action-primary-disabled)] disabled:border-transparent disabled:text-[var(--text-tertiary)]',
+    secondary:
+      'bg-[var(--action-secondary)] text-[var(--text-primary)] border border-[var(--border-primary)] hover:bg-[var(--action-secondary-hover)] active:bg-[var(--surface-tertiary)] disabled:opacity-50',
+    tertiary:
+      'bg-transparent text-[var(--text-secondary)] border border-transparent hover:bg-[var(--surface-primary-hover)] hover:text-[var(--text-primary)] disabled:opacity-50',
+    error:
+      'bg-[var(--action-error)] text-[#faf8f4] border border-transparent hover:bg-[var(--action-error-hover)] disabled:opacity-50',
+    warning:
+      'bg-[var(--surface-warning-subtle)] text-[var(--text-warning)] border border-[var(--border-primary)] hover:opacity-90 disabled:opacity-50',
+  };
+
+  const sizeStyles: Record<ButtonSize, string> = {
+    lg: 'button-lg py-3 px-4 rounded-xl min-h-[44px]',
+    md: 'button-md py-2 px-3 rounded-lg min-h-[40px]',
+    sm: 'button-sm py-2 px-3 rounded-lg min-h-[36px]',
+    xsm: 'button-xsm py-1 px-2 rounded-md min-h-[32px]',
+  };
+
+  return (
+    <button
+      type={type}
+      className={`inline-flex items-center justify-center gap-2 whitespace-nowrap shrink-0 cursor-pointer motion-surface active:scale-[0.98] disabled:cursor-not-allowed ${variantStyles[variant]} ${sizeStyles[size]} ${className}`}
