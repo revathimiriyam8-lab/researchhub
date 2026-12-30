@@ -190,3 +190,67 @@ export function MetaRow({
           <span className="tabular-nums">{String(item)}</span>
         </React.Fragment>
       ))}
+    </div>
+  );
+}
+
+export function NoticeBanner({
+  tone,
+  message,
+  onDismiss,
+}: {
+  tone: 'error' | 'success' | 'info';
+  message: string;
+  onDismiss?: () => void;
+}) {
+  if (!message) return null;
+  const styles = {
+    error: 'bg-[var(--surface-error-subtle)] text-[var(--text-error)] border-[var(--border-error)]',
+    success: 'bg-[var(--surface-success-subtle)] text-[var(--text-success)] border-[var(--border-primary)]',
+    info: 'bg-[var(--surface-info-subtle)] text-[var(--text-primary)] border-[var(--border-primary)]',
+  };
+  return (
+    <div
+      role={tone === 'error' ? 'alert' : 'status'}
+      className={`flex items-start justify-between gap-3 rounded-lg border px-3 py-2 body-6 ${styles[tone]}`}
+    >
+      <div className="flex items-start gap-2">
+        {tone === 'error' ? (
+          <WarningCircle size={18} weight="regular" className="shrink-0 mt-0.5" />
+        ) : (
+          <CheckCircle size={18} weight="regular" className="shrink-0 mt-0.5" />
+        )}
+        <span>{message}</span>
+      </div>
+      {onDismiss ? (
+        <button
+          type="button"
+          onClick={onDismiss}
+          aria-label="Dismiss message"
+          className="shrink-0 p-1 rounded hover:opacity-75 cursor-pointer"
+        >
+          <X size={14} weight="regular" />
+        </button>
+      ) : null}
+    </div>
+  );
+}
+
+export function EmptyState({
+  title,
+  description,
+  actionLabel,
+  onAction,
+  secondaryLabel,
+  onSecondary,
+}: {
+  title: string;
+  description: string;
+  actionLabel?: string;
+  onAction?: () => void;
+  secondaryLabel?: string;
+  onSecondary?: () => void;
+}) {
+  return (
+    <div className="bg-[var(--surface-primary)] border border-[var(--border-primary)] rounded-2xl p-8 text-center flex flex-col items-center gap-3">
+      <h3 className="heading-6 text-[var(--text-primary)]">{title}</h3>
