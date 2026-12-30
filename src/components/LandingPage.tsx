@@ -308,3 +308,81 @@ export function LandingPage({
               </div>
               <span className="caption-4 text-[var(--text-tertiary)]">
                 Interactive structural preview
+              </span>
+            </div>
+
+            <div className="mt-6 grid grid-cols-1 lg:grid-cols-12 gap-6">
+              <div className="lg:col-span-5 flex flex-col justify-between gap-6">
+                <div>
+                  <h2 className="heading-5 text-[var(--text-primary)]">
+                    {currentPreview.heading}
+                  </h2>
+                  <div className="mt-2">
+                    <MetaRow items={currentPreview.meta} />
+                  </div>
+                  <p className="body-6 text-[var(--text-secondary)] mt-4">
+                    Switch tabs above to inspect how ResearchHub links bibliographic records, analysis notes, and CSV tables inside a single editorial interface without fabricating citations.
+                  </p>
+                </div>
+                <div className="flex items-center gap-3">
+                  <Button variant="secondary" size="sm" onClick={() => onOpenAuth('login')}>
+                    Sign in to existing archive
+                  </Button>
+                </div>
+              </div>
+
+              <div className="lg:col-span-7 divide-y divide-[var(--border-subtle)] bg-[var(--surface-secondary)] rounded-lg border border-[var(--border-subtle)]">
+                {currentPreview.rows.map((row) => (
+                  <div key={row.title} className="p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+                    <span className="title-4 text-[var(--text-primary)]">{row.title}</span>
+                    <span className="caption-2 text-[var(--text-secondary)] sm:text-right max-w-xs">
+                      {row.detail}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* Problem to solution */}
+        <RevealSection className="max-w-6xl mx-auto px-6 py-20">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+            <div className="lg:col-span-5">
+              <h2 className="heading-3 text-[var(--text-primary)]">
+                Research breaks down when files live in six tools
+              </h2>
+            </div>
+            <div className="lg:col-span-7 space-y-4">
+              <p className="body-3 text-[var(--text-secondary)]">
+                Pdf folders, browser tabs, scattered spreadsheets, and loose reference lists slow every synthesis chapter. When methods and citations live apart from drafts, checking claims takes longer than reading the papers themselves.
+              </p>
+              <p className="body-3 text-[var(--text-secondary)]">
+                ResearchHub keeps all fifteen stages of an investigation connected inside one calm workspace backed by transparent JSON files that stay readable years later.
+              </p>
+            </div>
+          </div>
+        </RevealSection>
+
+        {/* Benefits — asymmetric bento layout */}
+        <RevealSection id="benefits" className="max-w-6xl mx-auto px-6 py-20">
+          <h2 className="heading-3 text-[var(--text-primary)] max-w-[680px]">
+            Built for careful academic work
+          </h2>
+          <div className="mt-10 grid grid-cols-1 md:grid-cols-12 gap-6">
+            <Surface className="md:col-span-7 p-6 md:p-8 flex flex-col justify-between gap-6">
+              <div>
+                <span className="caption-3 text-[var(--text-accent)]">01</span>
+                <h3 className="heading-5 text-[var(--text-primary)] mt-2">
+                  Cross link sources, notes, and drafts
+                </h3>
+                <p className="body-3 text-[var(--text-secondary)] mt-3 max-w-lg">
+                  Attach notes directly to papers, map papers into thematic literature review matrices, and keep manuscript sections tied to the reference records behind every claim.
+                </p>
+              </div>
+              <MetaRow items={['Backlinks', 'Review comparison', 'Full text search']} />
+            </Surface>
+
+            <Surface className="md:col-span-5 p-6 md:p-8 flex flex-col justify-between gap-6">
+              <div>
+                <span className="caption-3 text-[var(--text-accent)]">02</span>
