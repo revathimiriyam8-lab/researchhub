@@ -273,3 +273,72 @@ export function ProjectsModule({
   };
 
   const openEdit = (p: Project) => {
+    setEditing(p);
+    setTitle(p.title);
+    setTopic(p.topic);
+    setDescription(p.description);
+    setObjectivesText(p.objectives.join('\n'));
+    setStatus(p.status);
+    setDeadline(p.deadline);
+    setTagsText(p.tags.join(', '));
+    setError('');
+    setModalOpen(true);
+  };
+
+  const submit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!title.trim()) {
+      setError('Enter a project title.');
+      return;
+    }
+    setSaving(true);
+    setError('');
+    try {
+      await onSave(
+        {
+          title: title.trim(),
+          topic: topic.trim(),
+          description: description.trim(),
+          objectives: objectivesText
+            .split('\n')
+            .map((o) => o.trim())
+            .filter(Boolean),
+          status,
+          deadline,
+          tags: tagsText
+            .split(',')
+            .map((t) => t.trim())
+            .filter(Boolean),
+        },
+        editing?.id
+      );
+      setModalOpen(false);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Unable to save project.');
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const statuses: Array<'all' | ProjectStatus> = ['all', 'planning', 'active', 'review', 'completed', 'archived'];
+
+  return (
+    <div className="space-y-6">
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+        <div>
+          <h1 className="heading-4 text-[var(--text-primary)]">Research projects</h1>
+          <p className="body-6 text-[var(--text-secondary)] mt-1">
+            Organize objectives, topics, deadlines, and study status.
+          </p>
+        </div>
+        <Button variant="primary" size="sm" onClick={openNew}>
+          <Plus size={16} weight="regular" />
+          <span>New project</span>
+        </Button>
+      </div>
+
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
+        <div className="flex flex-wrap items-center gap-1 p-1 rounded-lg bg-[var(--surface-secondary)] border border-[var(--border-subtle)]">
+          {statuses.map((st) => (
+            <button
+              key={st}
