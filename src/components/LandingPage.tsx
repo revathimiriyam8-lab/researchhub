@@ -76,3 +76,80 @@ const FAQS = [
     a: 'You can import BibTeX and RIS records locally and format bibliographies in APA, MLA, Chicago, IEEE, Harvard, and BibTeX. Exports include CSV, JSON, BibTeX, RIS, and printable summaries.',
   },
   {
+    q: 'How are uploaded CSV files and experiment attachments stored?',
+    a: 'Files are saved inside a user specific local directory with safe filename handling, allowed extension checks, and an 8 MB size limit. Downloads remain restricted to the owning account.',
+  },
+  {
+    q: 'How are my research records protected from accidental loss?',
+    a: 'Every collection writes to a temporary file first, flushes to disk, and swaps atomically into place. You can also create and download dated JSON backup snapshots from Settings or Export Center.',
+  },
+  {
+    q: 'Can I manage multiple projects and connect notes back to papers?',
+    a: 'Yes. Projects organize papers, references, reading lists, notes, literature review themes, research questions, methodology plans, experiment logs, tasks, datasets, and manuscript drafts with cross links.',
+  },
+  {
+    q: 'Are accounts password protected?',
+    a: 'Yes. Passwords are salted and hashed on the server using scrypt, sessions use signed cookies and protected routes, and state changing requests pass origin verification.',
+  },
+  {
+    q: 'What happens if I want to move my work to another tool?',
+    a: 'Open the Export Center to download your complete workspace as readable JSON, export tables as CSV, or generate standard BibTeX and RIS reference files with zero lock in.',
+  },
+];
+
+const MODULE_GROUPS = [
+  {
+    number: '01',
+    title: 'Organize inquiry and literature',
+    items: [
+      { icon: FolderOpen, name: 'Research projects', desc: 'Objectives, topics, deadlines, and status tracking.' },
+      { icon: BookOpen, name: 'Literature library', desc: 'Titles, authors, publication dates, abstracts, and keywords.' },
+      { icon: Quotes, name: 'Reference manager', desc: 'Manual entries, BibTeX and RIS import, duplicate checks.' },
+      { icon: FileText, name: 'Reading workspace', desc: 'Reading queues, progress tracking, summaries, and annotations.' },
+    ],
+  },
+  {
+    number: '02',
+    title: 'Synthesize knowledge and methods',
+    items: [
+      { icon: NotePencil, name: 'Research notes', desc: 'Folders, tags, backlinks, and links to source records.' },
+      { icon: MagnifyingGlass, name: 'Literature review', desc: 'Group papers by theme and compare findings side by side.' },
+      { icon: Flask, name: 'Questions and methodology', desc: 'Hypotheses, assumptions, variables, procedures, and logs.' },
+      { icon: Database, name: 'Data and writing', desc: 'CSV statistics, local charts, manuscript outlines, and exports.' },
+    ],
+  },
+];
+
+export function LandingPage({
+  theme,
+  onToggleTheme,
+  onOpenAuth,
+  onOpenLegal,
+}: LandingPageProps) {
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [activePreview, setActivePreview] = useState('overview');
+  const [openFaq, setOpenFaq] = useState<number | null>(0);
+
+  const currentPreview =
+    PREVIEW_TABS.find((t) => t.id === activePreview) || PREVIEW_TABS[0];
+
+  const navLinks = [
+    { href: '#benefits', label: 'Benefits' },
+    { href: '#workflow', label: 'Workflow' },
+    { href: '#modules', label: 'Modules' },
+    { href: '#faq', label: 'FAQ' },
+  ];
+
+  return (
+    <div className="min-h-screen bg-[var(--surface-canvas)] text-[var(--text-primary)]">
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-50 focus:bg-[var(--surface-primary)] focus:text-[var(--text-primary)] focus:px-4 focus:py-2 focus:rounded-lg focus:border focus:border-[var(--border-primary)]"
+      >
+        Skip to content
+      </a>
+
+      {/* Compact floating translucent top bar */}
+      <div className="fixed top-4 left-0 right-0 z-40 px-4 flex justify-center pointer-events-none no-print">
+        <header className="pointer-events-auto flex items-center gap-6 md:gap-8 px-4 py-2 rounded-2xl border border-[var(--border-primary)] bg-[var(--surface-nav)] backdrop-blur-md">
+          <a
