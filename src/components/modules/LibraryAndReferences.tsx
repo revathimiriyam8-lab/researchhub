@@ -644,3 +644,84 @@ export function ReferencesModule({
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <div>
               <FieldLabel htmlFor="ref-pages">Pages</FieldLabel>
+              <Input id="ref-pages" value={pages} onChange={(e) => setPages(e.target.value)} />
+            </div>
+            <div>
+              <FieldLabel htmlFor="ref-doi">DOI</FieldLabel>
+              <Input id="ref-doi" value={doi} onChange={(e) => setDoi(e.target.value)} />
+            </div>
+            <div>
+              <FieldLabel htmlFor="ref-pub">Publisher</FieldLabel>
+              <Input id="ref-pub" value={publisher} onChange={(e) => setPublisher(e.target.value)} />
+            </div>
+          </div>
+          <div>
+            <FieldLabel htmlFor="ref-notes">Notes</FieldLabel>
+            <TextArea id="ref-notes" rows={2} value={notes} onChange={(e) => setNotes(e.target.value)} />
+          </div>
+          <div className="flex justify-end gap-2">
+            <Button variant="secondary" size="sm" onClick={() => setModalOpen(false)}>Cancel</Button>
+            <Button type="submit" variant="primary" size="sm">
+              {editing ? 'Save changes' : 'Save reference'}
+            </Button>
+          </div>
+        </form>
+      </Modal>
+
+      {/* Import modal */}
+      <Modal open={importOpen} title="Import BibTeX or RIS locally" onClose={() => setImportOpen(false)} wide>
+        <form onSubmit={submitImport} className="space-y-4">
+          {errorMsg ? <NoticeBanner tone="error" message={errorMsg} /> : null}
+          <p className="body-6 text-[var(--text-secondary)]">
+            Parsing runs entirely inside your local server. Imported items are marked as unverified offline until you review them directly.
+          </p>
+          <div className="flex items-center gap-2">
+            {(['bibtex', 'ris'] as const).map((fmt) => (
+              <button
+                key={fmt}
+                type="button"
+                onClick={() => setImportFormat(fmt)}
+                className={`button-sm px-3 py-2 rounded-lg uppercase cursor-pointer ${
+                  importFormat === fmt
+                    ? 'bg-[var(--action-primary)] text-[#faf8f4]'
+                    : 'bg-[var(--surface-secondary)] text-[var(--text-secondary)]'
+                }`}
+              >
+                {fmt}
+              </button>
+            ))}
+          </div>
+          <div>
+            <FieldLabel htmlFor="import-text" required>Paste {importFormat.toUpperCase()} entries</FieldLabel>
+            <TextArea
+              id="import-text"
+              rows={8}
+              className="font-mono-data text-xs"
+              value={importText}
+              onChange={(e) => setImportText(e.target.value)}
+              placeholder={
+                importFormat === 'bibtex'
+                  ? '@article{key2026,\n  author = {Surname, Name},\n  title = {Entry Title},\n  year = {2026}\n}'
+                  : 'TY  - JOUR\nTI  - Entry Title\nAU  - Surname, Name\nPY  - 2026\nER  - '
+              }
+            />
+          </div>
+          <label className="flex items-center gap-2 body-6 text-[var(--text-primary)] cursor-pointer">
+            <input
+              type="checkbox"
+              checked={alsoLibrary}
+              onChange={(e) => setAlsoLibrary(e.target.checked)}
+            />
+            <span>Also create matching entries in Literature Library</span>
+          </label>
+          <div className="flex justify-end gap-2">
+            <Button variant="secondary" size="sm" onClick={() => setImportOpen(false)}>Cancel</Button>
+            <Button type="submit" variant="primary" size="sm" disabled={importing}>
+              {importing ? 'Importing' : 'Parse and import'}
+            </Button>
+          </div>
+        </form>
+      </Modal>
+    </div>
+  );
+}
