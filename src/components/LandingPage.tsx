@@ -386,3 +386,80 @@ export function LandingPage({
             <Surface className="md:col-span-5 p-6 md:p-8 flex flex-col justify-between gap-6">
               <div>
                 <span className="caption-3 text-[var(--text-accent)]">02</span>
+                <h3 className="heading-5 text-[var(--text-primary)] mt-2">
+                  Honest local citation tooling
+                </h3>
+                <p className="body-6 text-[var(--text-secondary)] mt-3">
+                  Import BibTeX and RIS files, flag duplicate titles or DOIs locally, and format bibliographies across six academic styles without pretending an offline tool verified external metadata.
+                </p>
+              </div>
+              <MetaRow items={['APA', 'MLA', 'Chicago', 'IEEE', 'Harvard']} />
+            </Surface>
+
+            <Surface className="md:col-span-5 p-6 md:p-8 flex flex-col justify-between gap-6">
+              <div>
+                <span className="caption-3 text-[var(--text-accent)]">03</span>
+                <h3 className="heading-5 text-[var(--text-primary)] mt-2">
+                  Inspect CSV data right next to logs
+                </h3>
+                <p className="body-6 text-[var(--text-secondary)] mt-3">
+                  Upload local CSV files to review column types, missing counts, medians, ranges, standard deviations, and interactive bar, line, or scatter plots beside your experiment logbook.
+                </p>
+              </div>
+              <ChartBar size={22} weight="regular" className="text-[var(--text-brand)]" />
+            </Surface>
+
+            <Surface className="md:col-span-7 p-6 md:p-8 flex flex-col justify-between gap-6">
+              <div>
+                <span className="caption-3 text-[var(--text-accent)]">04</span>
+                <h3 className="heading-5 text-[var(--text-primary)] mt-2">
+                  Atomic JSON files you truly own
+                </h3>
+                <p className="body-3 text-[var(--text-secondary)] mt-3 max-w-lg">
+                  Every save writes safely to disk and renames atomically to prevent partial files. Export complete JSON archives, CSV sheets, BibTeX files, RIS records, and printable reports whenever needed.
+                </p>
+              </div>
+              <MetaRow items={['Atomic writes', 'Rotating backups', 'No vendor lock in']} />
+            </Surface>
+          </div>
+        </RevealSection>
+
+        {/* Mandatory Tagline Reveal Section */}
+        <section className="max-w-6xl mx-auto px-6 py-24 md:py-32">
+          <TaglineReveal text="Quiet structure for every paper note dataset and finding so your attention stays on discovery" />
+        </section>
+
+        {/* How it works — 3 steps */}
+        <RevealSection id="workflow" className="max-w-6xl mx-auto px-6 py-20">
+          <h2 className="heading-3 text-[var(--text-primary)]">
+            How a study moves through ResearchHub
+          </h2>
+          <div className="mt-10 grid grid-cols-1 md:grid-cols-3 gap-8">
+            <div className="border-t border-[var(--border-primary)] pt-6">
+              <span className="caption-3 text-[var(--text-accent)]">Step 01</span>
+              <h3 className="title-1 text-[var(--text-primary)] mt-2">Frame the project</h3>
+              <p className="body-6 text-[var(--text-secondary)] mt-2">
+                Create a project with objectives, deadlines, research questions, hypotheses, and methodology variables before collecting records.
+              </p>
+            </div>
+            <div className="border-t border-[var(--border-primary)] pt-6">
+              <span className="caption-3 text-[var(--text-accent)]">Step 02</span>
+              <h3 className="title-1 text-[var(--text-primary)] mt-2">Gather and examine evidence</h3>
+              <p className="body-6 text-[var(--text-secondary)] mt-2">
+                Add papers manually or import BibTeX and RIS files, annotate reading items, write linked notes, log trials, and profile CSV datasets locally.
+              </p>
+            </div>
+            <div className="border-t border-[var(--border-primary)] pt-6">
+              <span className="caption-3 text-[var(--text-accent)]">Step 03</span>
+              <h3 className="title-1 text-[var(--text-primary)] mt-2">Synthesize and export</h3>
+              <p className="body-6 text-[var(--text-secondary)] mt-2">
+                Organize thematic review tables, draft manuscript sections with target word counts, and print or export formatted bibliographies and project reports.
+              </p>
+            </div>
+          </div>
+        </RevealSection>
+
+        {/* All Modules Overview */}
+        <RevealSection id="modules" className="max-w-6xl mx-auto px-6 py-20">
+          <h2 className="heading-3 text-[var(--text-primary)]">
+            Fifteen connected modules
