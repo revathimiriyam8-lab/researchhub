@@ -115,3 +115,62 @@ export function sanitizeFilename(rawName: string): string {
   const cleaned = base.replace(/[^a-zA-Z0-9._-]/g, '_').slice(0, 80);
   return cleaned || 'file.txt';
 }
+
+export function getUserUploadDir(userId: string): string {
+  const safeUser = userId.replace(/[^a-zA-Z0-9_-]/g, '');
+  if (!safeUser) throw new Error('Invalid user identifier.');
+  const dir = assertInsideDir(path.join(UPLOADS_DIR, safeUser), UPLOADS_DIR);
+  fs.mkdirSync(dir, { recursive: true });
+  return dir;
+}
+
+export function saveUserFile(
+  userId: string,
+  originalName: string,
+  buffer: Buffer
+): { storedName: string; safeOriginalName: string; ext: string; size: number } {
+  if (buffer.length === 0) {
+    throw new Error('Uploaded file is empty.');
+  }
+  if (buffer.length > MAX_UPLOAD_BYTES) {
+    throw new Error('File exceeds the 8 MB local storage limit.');
+  }
+  const safeOriginalName = sanitizeFilename(originalName);
+  const ext = path.extname(safeOriginalName).toLowerCase();
+  if (!ALLOWED_EXTENSIONS.has(ext)) {
+    throw new Error(
+      `Unsupported file type (${ext || 'unknown'}). Allowed: ${Array.from(ALLOWED_EXTENSIONS).join(', ')}`
+    );
+  }
+  const userDir = getUserUploadDir(userId);
+  const storedName = `${Date.now()}_${crypto.randomBytes(6).toString('hex')}${ext}`;
+  const target = assertInsideDir(path.join(userDir, storedName), userDir);
+  const temp = assertInsideDir(path.join(userDir, `.${storedName}.tmp`), userDir);
+  const fd = fs.openSync(temp, 'w', 0o600);
+  try {
+    fs.writeFileSync(fd, buffer);
+    fs.fsyncSync(fd);
+  } finally {
+    fs.closeSync(fd);
+  }
+  fs.renameSync(temp, target);
+  return { storedName, safeOriginalName, ext, size: buffer.length };
+}
+
+export function resolveUserFile(userId: string, storedName: string): string {
+  const safeStored = path.basename(storedName);
+  if (!safeStored || safeStored !== storedName) {
+    throw new Error('Invalid file reference.');
+  }
+  const userDir = getUserUploadDir(userId);
+  const resolved = assertInsideDir(path.join(userDir, safeStored), userDir);
+  if (!fs.existsSync(resolved)) {
+    throw new Error('Requested file was not found.');
+  }
+  return resolved;
+}
+
+export function createUserBackup(userId: string, snapshot: unknown): BackupEntry {
+  const safeUser = userId.replace(/[^a-zA-Z0-9_-]/g, '');
+  const userBackupDir = assertInsideDir(path.join(BACKUP_DIR, safeUser), BACKUP_DIR);
+  fs.mkdirSync(userBackupDir, { recursive: true });
