@@ -437,3 +437,91 @@ export function WritingWorkspaceModule({
                     aria-label="Delete section"
                     className="p-2 rounded-lg text-[var(--text-secondary)] hover:bg-[var(--surface-error-subtle)] hover:text-[var(--text-error)] cursor-pointer"
                   >
+                    <Trash size={16} weight="regular" />
+                  </button>
+                </div>
+              </div>
+
+              <div>
+                <FieldLabel htmlFor="wrt-outline">Outline notes</FieldLabel>
+                <TextArea
+                  id="wrt-outline"
+                  key={`${active.id}-out`}
+                  rows={2}
+                  defaultValue={active.outline}
+                  onBlur={(e) => {
+                    if (e.target.value !== active.outline) onSave({ outline: e.target.value }, active.id);
+                  }}
+                />
+              </div>
+
+              <div>
+                <FieldLabel htmlFor="wrt-content">
+                  Draft prose ({wordCount(active.content)} words · saves automatically on blur)
+                </FieldLabel>
+                <TextArea
+                  id="wrt-content"
+                  key={`${active.id}-body`}
+                  rows={12}
+                  defaultValue={active.content}
+                  onBlur={(e) => {
+                    if (e.target.value !== active.content) onSave({ content: e.target.value }, active.id);
+                  }}
+                  placeholder="Write your manuscript prose here."
+                />
+              </div>
+
+              {references.length > 0 ? (
+                <div className="pt-3 border-t border-[var(--border-subtle)]">
+                  <p className="title-5 text-[var(--text-tertiary)] mb-2">Quick insert citation key</p>
+                  <div className="flex flex-wrap gap-2">
+                    {references.slice(0, 8).map((ref) => (
+                      <button
+                        key={ref.id}
+                        type="button"
+                        onClick={() => {
+                          const next = `${active.content}${active.content.endsWith(' ') ? '' : ' '}[@${ref.citeKey}]`;
+                          onSave({ content: next }, active.id);
+                        }}
+                        className="button-xsm px-2.5 py-1 rounded-md bg-[var(--surface-secondary)] border border-[var(--border-subtle)] text-[var(--text-primary)] font-mono-data cursor-pointer"
+                      >
+                        @{ref.citeKey}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              ) : null}
+            </Surface>
+          ) : null}
+        </div>
+      )}
+
+      <Modal open={modalOpen} title="Add manuscript section" onClose={() => setModalOpen(false)}>
+        <form onSubmit={submitNew} className="space-y-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <FieldLabel htmlFor="w-doc">Document title</FieldLabel>
+              <Input id="w-doc" value={documentTitle} onChange={(e) => setDocumentTitle(e.target.value)} />
+            </div>
+            <div>
+              <FieldLabel htmlFor="w-target">Target words</FieldLabel>
+              <Input id="w-target" type="number" min={50} value={targetWords} onChange={(e) => setTargetWords(Number(e.target.value))} />
+            </div>
+          </div>
+          <div>
+            <FieldLabel htmlFor="w-sec" required>Section heading</FieldLabel>
+            <Input id="w-sec" value={sectionTitle} onChange={(e) => setSectionTitle(e.target.value)} placeholder="3. Findings and Discussion" />
+          </div>
+          <div>
+            <FieldLabel htmlFor="w-out">Outline summary</FieldLabel>
+            <TextArea id="w-out" rows={3} value={outline} onChange={(e) => setOutline(e.target.value)} />
+          </div>
+          <div className="flex justify-end gap-2">
+            <Button variant="secondary" size="sm" onClick={() => setModalOpen(false)}>Cancel</Button>
+            <Button type="submit" variant="primary" size="sm">Create section</Button>
+          </div>
+        </form>
+      </Modal>
+    </div>
+  );
+}
