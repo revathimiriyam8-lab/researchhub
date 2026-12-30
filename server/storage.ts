@@ -174,3 +174,61 @@ export function createUserBackup(userId: string, snapshot: unknown): BackupEntry
   const safeUser = userId.replace(/[^a-zA-Z0-9_-]/g, '');
   const userBackupDir = assertInsideDir(path.join(BACKUP_DIR, safeUser), BACKUP_DIR);
   fs.mkdirSync(userBackupDir, { recursive: true });
+  const stamp = new Date().toISOString().replace(/[:.]/g, '-');
+  const id = `backup_${stamp}_${crypto.randomBytes(3).toString('hex')}`;
+  const filename = `${id}.json`;
+  const target = assertInsideDir(path.join(userBackupDir, filename), userBackupDir);
+  writeJsonAtomic(target, snapshot);
+  const stat = fs.statSync(target);
+
+  const all = listUserBackups(userId);
+  if (all.length > 12) {
+    for (const stale of all.slice(12)) {
+      try {
+        const stalePath = assertInsideDir(path.join(userBackupDir, stale.filename), userBackupDir);
+        fs.unlinkSync(stalePath);
+      } catch {
+        // Ignore cleanup failure
+      }
+    }
+  }
+  return {
+    id,
+    filename,
+    createdAt: new Date().toISOString(),
+    size: stat.size,
+  };
+}
+
+export function listUserBackups(userId: string): BackupEntry[] {
+  const safeUser = userId.replace(/[^a-zA-Z0-9_-]/g, '');
+  if (!safeUser) return [];
+  const userBackupDir = assertInsideDir(path.join(BACKUP_DIR, safeUser), BACKUP_DIR);
+  if (!fs.existsSync(userBackupDir)) return [];
+  const files = fs.readdirSync(userBackupDir).filter((f) => f.endsWith('.json'));
+  const entries = files.map((filename) => {
+    const filePath = assertInsideDir(path.join(userBackupDir, filename), userBackupDir);
+    const stat = fs.statSync(filePath);
+    return {
+      id: filename.replace(/\.json$/, ''),
+      filename,
+      createdAt: stat.mtime.toISOString(),
+      size: stat.size,
+    };
+  });
+  return entries.sort((a, b) => (a.createdAt < b.createdAt ? 1 : -1));
+}
+
+export function readUserBackup(userId: string, filename: string): unknown {
+  const safeName = path.basename(filename);
+  if (!safeName.endsWith('.json') || safeName !== filename) {
+    throw new Error('Invalid backup filename.');
+  }
+  const safeUser = userId.replace(/[^a-zA-Z0-9_-]/g, '');
+  const userBackupDir = assertInsideDir(path.join(BACKUP_DIR, safeUser), BACKUP_DIR);
+  const target = assertInsideDir(path.join(userBackupDir, safeName), userBackupDir);
+  if (!fs.existsSync(target)) {
+    throw new Error('Backup file not found.');
+  }
+  return JSON.parse(fs.readFileSync(target, 'utf-8'));
+}
