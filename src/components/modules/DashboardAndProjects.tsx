@@ -67,3 +67,71 @@ export function DashboardModule({
           </Button>
         </div>
       </div>
+
+      {isEmpty ? (
+        <EmptyState
+          title="Your research archive is ready"
+          description="Start cleanly by creating your first project, or load clearly labeled starter template records to explore how all fifteen modules connect without fabricated academic citations."
+          actionLabel="Create first project"
+          onAction={() => onNavigate('projects')}
+          secondaryLabel={loadingTemplates ? 'Loading templates' : 'Load starter template'}
+          onSecondary={onLoadTemplates}
+        />
+      ) : null}
+
+      {/* Summary metrics strip */}
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <button
+          type="button"
+          onClick={() => onNavigate('projects')}
+          className="text-left bg-[var(--surface-primary)] border border-[var(--border-primary)] rounded-2xl p-5 hover:border-[var(--border-strong)] motion-surface cursor-pointer"
+        >
+          <span className="caption-4 text-[var(--text-tertiary)]">Active projects</span>
+          <p className="heading-4 text-[var(--text-primary)] mt-1 tabular-nums">{activeProjects}</p>
+          <span className="caption-5 text-[var(--text-secondary)] tabular-nums">
+            {workspace.projects.length} total
+          </span>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => onNavigate('reading')}
+          className="text-left bg-[var(--surface-primary)] border border-[var(--border-primary)] rounded-2xl p-5 hover:border-[var(--border-strong)] motion-surface cursor-pointer"
+        >
+          <span className="caption-4 text-[var(--text-tertiary)]">Reading progress</span>
+          <p className="heading-4 text-[var(--text-primary)] mt-1 tabular-nums">{avgReading}%</p>
+          <span className="caption-5 text-[var(--text-secondary)] tabular-nums">
+            {completedReading} of {workspace.readingItems.length} completed
+          </span>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => onNavigate('tasks')}
+          className="text-left bg-[var(--surface-primary)] border border-[var(--border-primary)] rounded-2xl p-5 hover:border-[var(--border-strong)] motion-surface cursor-pointer"
+        >
+          <span className="caption-4 text-[var(--text-tertiary)]">Pending tasks</span>
+          <p className="heading-4 text-[var(--text-primary)] mt-1 tabular-nums">{pendingTasks.length}</p>
+          <span className="caption-5 text-[var(--text-secondary)] tabular-nums">
+            {workspace.tasks.filter((t) => t.milestone).length} milestones
+          </span>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => onNavigate('references')}
+          className="text-left bg-[var(--surface-primary)] border border-[var(--border-primary)] rounded-2xl p-5 hover:border-[var(--border-strong)] motion-surface cursor-pointer"
+        >
+          <span className="caption-4 text-[var(--text-tertiary)]">Sources and notes</span>
+          <p className="heading-4 text-[var(--text-primary)] mt-1 tabular-nums">
+            {workspace.references.length}
+          </p>
+          <span className="caption-5 text-[var(--text-secondary)] tabular-nums">
+            {workspace.notes.length} notes · {workspace.datasets.length} datasets
+          </span>
+        </button>
+      </div>
+
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <Surface className="lg:col-span-7 p-6">
+          <div className="flex items-center justify-between gap-4 mb-4">
