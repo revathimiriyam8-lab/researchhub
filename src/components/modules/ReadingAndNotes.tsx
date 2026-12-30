@@ -557,3 +557,83 @@ export function NotesModule({
       <Modal open={modalOpen} title={editing ? 'Edit research note' : 'New research note'} onClose={() => setModalOpen(false)} wide>
         <form onSubmit={submit} className="space-y-4">
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div className="sm:col-span-2">
+              <FieldLabel htmlFor="note-title" required>Title</FieldLabel>
+              <Input id="note-title" value={title} onChange={(e) => setTitle(e.target.value)} />
+            </div>
+            <div>
+              <FieldLabel htmlFor="note-folder">Folder</FieldLabel>
+              <Input id="note-folder" value={folder} onChange={(e) => setFolder(e.target.value)} />
+            </div>
+          </div>
+          <div>
+            <FieldLabel htmlFor="note-content">Note content (supports structured paragraphs and numbered lists)</FieldLabel>
+            <div className="flex flex-wrap gap-1 mb-2">
+              <Button variant="secondary" size="xsm" onClick={() => setContent((c) => `${c}\n\nHeading: `)}>Insert heading</Button>
+              <Button variant="secondary" size="xsm" onClick={() => setContent((c) => `${c}\n• `)}>Bullet</Button>
+              <Button variant="secondary" size="xsm" onClick={() => setContent((c) => `${c}\nKey observation: `)}>Observation</Button>
+            </div>
+            <TextArea id="note-content" rows={7} value={content} onChange={(e) => setContent(e.target.value)} />
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <FieldLabel htmlFor="note-tags">Tags (comma separated)</FieldLabel>
+              <Input id="note-tags" value={tagsText} onChange={(e) => setTagsText(e.target.value)} />
+            </div>
+            <div>
+              <FieldLabel htmlFor="note-proj">Project</FieldLabel>
+              <Select id="note-proj" value={projectId} onChange={(e) => setProjectId(e.target.value)}>
+                <option value="">Unassigned</option>
+                {projects.map((p) => (
+                  <option key={p.id} value={p.id}>{p.title}</option>
+                ))}
+              </Select>
+            </div>
+          </div>
+          {papers.length > 0 ? (
+            <div>
+              <FieldLabel>Link to papers</FieldLabel>
+              <div className="max-h-28 overflow-y-auto space-y-1 p-2 rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-secondary)]">
+                {papers.map((p) => (
+                  <label key={p.id} className="flex items-center gap-2 caption-2 text-[var(--text-primary)] cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={linkedPaperIds.includes(p.id)}
+                      onChange={() => toggleId(linkedPaperIds, p.id, setLinkedPaperIds)}
+                    />
+                    <span className="truncate">{p.title}</span>
+                  </label>
+                ))}
+              </div>
+            </div>
+          ) : null}
+          {notes.filter((n) => n.id !== editing?.id).length > 0 ? (
+            <div>
+              <FieldLabel>Link to related notes (creates backlinks)</FieldLabel>
+              <div className="max-h-28 overflow-y-auto space-y-1 p-2 rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-secondary)]">
+                {notes
+                  .filter((n) => n.id !== editing?.id)
+                  .map((n) => (
+                    <label key={n.id} className="flex items-center gap-2 caption-2 text-[var(--text-primary)] cursor-pointer">
+                      <input
+                        type="checkbox"
+                        checked={linkedNoteIds.includes(n.id)}
+                        onChange={() => toggleId(linkedNoteIds, n.id, setLinkedNoteIds)}
+                      />
+                      <span className="truncate">{n.title}</span>
+                    </label>
+                  ))}
+              </div>
+            </div>
+          ) : null}
+          <div className="flex justify-end gap-2">
+            <Button variant="secondary" size="sm" onClick={() => setModalOpen(false)}>Cancel</Button>
+            <Button type="submit" variant="primary" size="sm">
+              {editing ? 'Save changes' : 'Save note'}
+            </Button>
+          </div>
+        </form>
+      </Modal>
+    </div>
+  );
+}
