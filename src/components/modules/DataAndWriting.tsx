@@ -349,3 +349,91 @@ export function WritingWorkspaceModule({
   const totalWords = ordered.reduce((acc, s) => acc + wordCount(s.content), 0);
   const totalTarget = ordered.reduce((acc, s) => acc + (s.targetWords || 0), 0);
 
+  const submitNew = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!sectionTitle.trim()) return;
+    await onSave({
+      documentTitle: documentTitle.trim() || 'Research Manuscript',
+      sectionTitle: sectionTitle.trim(),
+      outline: outline.trim(),
+      content: '',
+      order: ordered.length + 1,
+      targetWords: Number(targetWords) || 500,
+      status: 'outline',
+      projectId: projects[0]?.id || '',
+      linkedReferenceIds: [],
+    });
+    setSectionTitle('');
+    setOutline('');
+    setModalOpen(false);
+  };
+
+  return (
+    <div className="space-y-6">
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+        <div>
+          <h1 className="heading-4 text-[var(--text-primary)]">Writing workspace</h1>
+          <MetaRow items={[`${ordered.length} section(s)`, `${totalWords} words drafted`, totalTarget ? `${totalTarget} target words` : '']} className="mt-1" />
+        </div>
+        <Button variant="primary" size="sm" onClick={() => setModalOpen(true)}>
+          <Plus size={16} weight="regular" />
+          <span>New section</span>
+        </Button>
+      </div>
+
+      {ordered.length === 0 ? (
+        <EmptyState
+          title="No draft sections yet"
+          description="Structure your manuscript outline by chapter or section and monitor drafting progress word by word."
+          actionLabel="Create first section"
+          onAction={() => setModalOpen(true)}
+        />
+      ) : (
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <div className="lg:col-span-4 divide-y divide-[var(--border-subtle)] bg-[var(--surface-primary)] border border-[var(--border-primary)] rounded-2xl overflow-hidden">
+            {ordered.map((sec) => {
+              const words = wordCount(sec.content);
+              const pct = sec.targetWords ? Math.min(100, Math.round((words / sec.targetWords) * 100)) : 0;
+              return (
+                <button
+                  key={sec.id}
+                  type="button"
+                  onClick={() => setSelectedId(sec.id)}
+                  className={`w-full text-left p-4 cursor-pointer motion-surface ${
+                    active?.id === sec.id ? 'bg-[var(--surface-primary-selected)]' : 'hover:bg-[var(--surface-primary-hover)]'
+                  }`}
+                >
+                  <p className="title-4 text-[var(--text-primary)] truncate">{sec.sectionTitle}</p>
+                  <MetaRow items={[sec.status, `${words} / ${sec.targetWords} words`]} className="mt-1" />
+                  <div className="mt-2 h-1.5 w-full rounded-full bg-[var(--surface-tertiary)] overflow-hidden">
+                    <div className="h-full bg-[var(--action-primary)]" style={{ width: `${pct}%` }} />
+                  </div>
+                </button>
+              );
+            })}
+          </div>
+
+          {active ? (
+            <Surface className="lg:col-span-8 p-6 space-y-4">
+              <div className="flex items-start justify-between gap-4">
+                <div>
+                  <span className="caption-4 text-[var(--text-tertiary)]">{active.documentTitle}</span>
+                  <h2 className="heading-5 text-[var(--text-primary)]">{active.sectionTitle}</h2>
+                </div>
+                <div className="flex items-center gap-2">
+                  <Select
+                    value={active.status}
+                    onChange={(e) => onSave({ status: e.target.value as WritingSection['status'] }, active.id)}
+                    className="min-w-[120px]"
+                  >
+                    <option value="outline">Outline</option>
+                    <option value="drafting">Drafting</option>
+                    <option value="revising">Revising</option>
+                    <option value="final">Final</option>
+                  </Select>
+                  <button
+                    type="button"
+                    onClick={() => onDelete(active.id)}
+                    aria-label="Delete section"
+                    className="p-2 rounded-lg text-[var(--text-secondary)] hover:bg-[var(--surface-error-subtle)] hover:text-[var(--text-error)] cursor-pointer"
+                  >
