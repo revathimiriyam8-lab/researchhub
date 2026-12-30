@@ -495,3 +495,74 @@ export function parseCsvText(csvText: string): {
 
   for (let r = 1; r < lines.length; r += 1) {
     const record: Record<string, string | number> = {};
+    for (let c = 0; c < columns.length; c += 1) {
+      const rawVal = lines[r][c] ?? '';
+      if (rawVal !== '' && /^-?\d+(\.\d+)?$/.test(rawVal)) {
+        record[columns[c]] = Number(rawVal);
+      } else {
+        record[columns[c]] = rawVal;
+      }
+    }
+    rows.push(record);
+  }
+  return { columns, rows };
+}
+
+export function profileDatasetColumns(
+  columns: string[],
+  rows: Record<string, string | number>[]
+): DatasetColumnStat[] {
+  return columns.map((name) => {
+    const rawValues = rows.map((r) => r[name]);
+    const nonEmpty = rawValues.filter((v) => v !== '' && v !== null && v !== undefined);
+    const missing = rawValues.length - nonEmpty.length;
+    const unique = new Set(nonEmpty.map((v) => String(v))).size;
+    const numericVals = nonEmpty
+      .map((v) => (typeof v === 'number' ? v : Number(v)))
+      .filter((n) => Number.isFinite(n));
+
+    const isNumeric = nonEmpty.length > 0 && numericVals.length / nonEmpty.length >= 0.8;
+    if (isNumeric && numericVals.length > 0) {
+      const sorted = [...numericVals].sort((a, b) => a - b);
+      const sum = sorted.reduce((acc, n) => acc + n, 0);
+      const mean = sum / sorted.length;
+      const mid = Math.floor(sorted.length / 2);
+      const median =
+        sorted.length % 2 === 0 ? (sorted[mid - 1] + sorted[mid]) / 2 : sorted[mid];
+      const variance =
+        sorted.reduce((acc, n) => acc + (n - mean) ** 2, 0) / sorted.length;
+      const stdDev = Math.sqrt(variance);
+      return {
+        name,
+        type: 'numeric',
+        total: rows.length,
+        missing,
+        unique,
+        mean: Number(mean.toFixed(3)),
+        median: Number(median.toFixed(3)),
+        min: Number(sorted[0].toFixed(3)),
+        max: Number(sorted[sorted.length - 1].toFixed(3)),
+        stdDev: Number(stdDev.toFixed(3)),
+        sampleValues: sorted.slice(0, 4).map(String),
+      };
+    }
+
+    return {
+      name,
+      type: 'categorical',
+      total: rows.length,
+      missing,
+      unique,
+      sampleValues: Array.from(new Set(nonEmpty.map(String))).slice(0, 4),
+    };
+  });
+}
+
+export function escapeCsvCell(value: unknown): string {
+  const str = String(value ?? '');
+  const safe = /^[=+\-@\t\r]/.test(str) ? `'${str}` : str;
+  if (/[",\n\r]/.test(safe)) {
+    return `"${safe.replace(/"/g, '""')}"`;
+  }
+  return safe;
+}
