@@ -477,3 +477,83 @@ export function NotesModule({
               >
                 <p className="title-4 text-[var(--text-primary)] truncate">{n.title}</p>
                 <MetaRow items={[n.folder || 'General', n.tags.slice(0, 2).join(', ')]} className="mt-1" />
+              </button>
+            ))}
+          </div>
+
+          {activeNote ? (
+            <Surface className="lg:col-span-8 p-6 space-y-5">
+              <div className="flex items-start justify-between gap-4">
+                <div>
+                  <h2 className="heading-5 text-[var(--text-primary)]">{activeNote.title}</h2>
+                  <MetaRow
+                    items={[
+                      activeNote.folder || 'General',
+                      ...activeNote.tags,
+                      `Updated ${new Date(activeNote.updatedAt).toLocaleDateString()}`,
+                    ]}
+                    className="mt-1"
+                  />
+                </div>
+                <div className="flex items-center gap-1 shrink-0">
+                  <Button variant="secondary" size="xsm" onClick={() => openEdit(activeNote)}>
+                    <PencilSimple size={14} weight="regular" />
+                    <span>Edit</span>
+                  </Button>
+                  <button
+                    type="button"
+                    onClick={() => onDelete(activeNote.id)}
+                    aria-label="Delete note"
+                    className="p-2 rounded-lg text-[var(--text-secondary)] hover:bg-[var(--surface-error-subtle)] hover:text-[var(--text-error)] cursor-pointer"
+                  >
+                    <Trash size={16} weight="regular" />
+                  </button>
+                </div>
+              </div>
+
+              <div className="whitespace-pre-wrap body-3 text-[var(--text-primary)] border-t border-[var(--border-subtle)] pt-4">
+                {activeNote.content || 'Empty note. Click Edit to add content.'}
+              </div>
+
+              {activeNote.linkedPaperIds.length > 0 ? (
+                <div className="pt-4 border-t border-[var(--border-subtle)]">
+                  <p className="title-5 text-[var(--text-tertiary)] mb-2">Linked sources</p>
+                  <div className="space-y-1">
+                    {activeNote.linkedPaperIds.map((pid) => {
+                      const paper = papers.find((p) => p.id === pid);
+                      return (
+                        <p key={pid} className="body-6 text-[var(--text-brand)] flex items-center gap-2">
+                          <LinkSimple size={14} weight="regular" />
+                          <span>{paper?.title || 'Removed source'}</span>
+                        </p>
+                      );
+                    })}
+                  </div>
+                </div>
+              ) : null}
+
+              {backlinks.length > 0 ? (
+                <div className="pt-4 border-t border-[var(--border-subtle)]">
+                  <p className="title-5 text-[var(--text-tertiary)] mb-2">Backlinks from other notes</p>
+                  <div className="flex flex-wrap gap-2">
+                    {backlinks.map((b) => (
+                      <button
+                        key={b.id}
+                        type="button"
+                        onClick={() => setSelectedId(b.id)}
+                        className="button-xsm px-2.5 py-1 rounded-md bg-[var(--surface-secondary)] border border-[var(--border-subtle)] text-[var(--text-primary)] hover:border-[var(--border-strong)] cursor-pointer"
+                      >
+                        {b.title}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              ) : null}
+            </Surface>
+          ) : null}
+        </div>
+      )}
+
+      <Modal open={modalOpen} title={editing ? 'Edit research note' : 'New research note'} onClose={() => setModalOpen(false)} wide>
+        <form onSubmit={submit} className="space-y-4">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
