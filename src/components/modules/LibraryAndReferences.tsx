@@ -483,3 +483,83 @@ export function ReferencesModule({
           </Button>
           <Button variant="primary" size="sm" onClick={openNew}>
             <Plus size={16} weight="regular" />
+            <span>Add reference</span>
+          </Button>
+        </div>
+      </div>
+
+      {notice ? <NoticeBanner tone="success" message={notice} onDismiss={() => setNotice('')} /> : null}
+      {errorMsg && !importOpen && !modalOpen ? (
+        <NoticeBanner tone="error" message={errorMsg} onDismiss={() => setErrorMsg('')} />
+      ) : null}
+
+      {duplicates.length > 0 ? (
+        <Surface className="p-5 bg-[var(--surface-warning-subtle)]">
+          <div className="flex items-start gap-2">
+            <Warning size={18} weight="regular" className="text-[var(--text-warning)] shrink-0 mt-0.5" />
+            <div className="space-y-1">
+              <p className="title-4 text-[var(--text-warning)]">
+                {duplicates.length} possible duplicate group(s) detected locally
+              </p>
+              {duplicates.map((g, idx) => (
+                <p key={idx} className="caption-2 text-[var(--text-primary)]">
+                  {g.reason}: {g.items.map((i) => i.citeKey).join(', ')}
+                </p>
+              ))}
+            </div>
+          </div>
+        </Surface>
+      ) : null}
+
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
+        <div className="flex flex-wrap items-center gap-1 p-1 rounded-lg bg-[var(--surface-secondary)] border border-[var(--border-subtle)]">
+          {(['apa', 'mla', 'chicago', 'ieee', 'harvard', 'bibtex'] as CitationStyle[]).map((s) => (
+            <button
+              key={s}
+              type="button"
+              onClick={() => setStyle(s)}
+              className={`button-xsm px-3 py-1.5 rounded-md cursor-pointer uppercase motion-surface ${
+                style === s
+                  ? 'bg-[var(--surface-primary)] text-[var(--text-primary)] border border-[var(--border-primary)]'
+                  : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+              }`}
+            >
+              {s}
+            </button>
+          ))}
+        </div>
+        <div className="w-full md:w-64">
+          <Input
+            type="search"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder="Filter references"
+          />
+        </div>
+      </div>
+
+      {filtered.length === 0 ? (
+        <EmptyState
+          title="No references recorded yet"
+          description="Enter citations manually or paste exported BibTeX and RIS blocks to parse them locally."
+          actionLabel="Add reference"
+          onAction={openNew}
+          secondaryLabel="Import BibTeX or RIS"
+          onSecondary={() => setImportOpen(true)}
+        />
+      ) : (
+        <div className="divide-y divide-[var(--border-subtle)] bg-[var(--surface-primary)] border border-[var(--border-primary)] rounded-2xl">
+          {filtered.map((ref) => {
+            const formatted = formatCitation(ref, style);
+            return (
+              <div key={ref.id} className="p-5 space-y-3">
+                <div className="flex items-start justify-between gap-4">
+                  <div className="min-w-0">
+                    <h2 className="title-3 text-[var(--text-primary)]">{ref.title}</h2>
+                    <MetaRow items={[ref.citeKey, ref.entryType, ref.year || 'n.d.', ref.doi ? `DOI ${ref.doi}` : 'Local record']} />
+                  </div>
+                  <div className="flex items-center gap-1 shrink-0">
+                    <Button variant="secondary" size="xsm" onClick={() => copyText(formatted)}>
+                      <Copy size={14} weight="regular" />
+                      <span>Copy</span>
+                    </Button>
