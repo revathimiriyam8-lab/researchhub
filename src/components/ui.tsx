@@ -254,3 +254,67 @@ export function EmptyState({
   return (
     <div className="bg-[var(--surface-primary)] border border-[var(--border-primary)] rounded-2xl p-8 text-center flex flex-col items-center gap-3">
       <h3 className="heading-6 text-[var(--text-primary)]">{title}</h3>
+      <p className="body-6 text-[var(--text-secondary)] max-w-md">{description}</p>
+      {(actionLabel && onAction) || (secondaryLabel && onSecondary) ? (
+        <div className="flex flex-wrap items-center justify-center gap-3 mt-2">
+          {actionLabel && onAction ? (
+            <Button variant="primary" size="sm" onClick={onAction}>
+              {actionLabel}
+            </Button>
+          ) : null}
+          {secondaryLabel && onSecondary ? (
+            <Button variant="secondary" size="sm" onClick={onSecondary}>
+              {secondaryLabel}
+            </Button>
+          ) : null}
+        </div>
+      ) : null}
+    </div>
+  );
+}
+
+export function WorkspaceSkeleton() {
+  return (
+    <div className="space-y-6 animate-pulse" aria-busy="true" aria-label="Loading workspace">
+      <div className="h-8 w-64 rounded-lg bg-[var(--surface-tertiary)]" />
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div className="h-24 rounded-2xl bg-[var(--surface-primary)] border border-[var(--border-primary)]" />
+        <div className="h-24 rounded-2xl bg-[var(--surface-primary)] border border-[var(--border-primary)]" />
+        <div className="h-24 rounded-2xl bg-[var(--surface-primary)] border border-[var(--border-primary)]" />
+      </div>
+      <div className="h-64 rounded-2xl bg-[var(--surface-primary)] border border-[var(--border-primary)]" />
+    </div>
+  );
+}
+
+export function Modal({
+  open,
+  title,
+  onClose,
+  children,
+  wide,
+}: {
+  open: boolean;
+  title: string;
+  onClose: () => void;
+  children: React.ReactNode;
+  wide?: boolean;
+}) {
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [open, onClose]);
+
+  if (!open) return null;
+  return (
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="rh-modal-title"
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onClose();
