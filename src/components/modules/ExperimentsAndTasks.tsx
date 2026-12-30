@@ -423,3 +423,88 @@ export function TasksModule({
                   <button
                     type="button"
                     onClick={() => onDelete(t.id)}
+                    aria-label={`Delete ${t.title}`}
+                    className="p-2 rounded-lg text-[var(--text-secondary)] hover:bg-[var(--surface-error-subtle)] hover:text-[var(--text-error)] cursor-pointer"
+                  >
+                    <Trash size={16} weight="regular" />
+                  </button>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      )}
+
+      <Modal open={modalOpen} title="New task or milestone" onClose={() => setModalOpen(false)}>
+        <form onSubmit={submit} className="space-y-4">
+          <div>
+            <FieldLabel htmlFor="task-title" required>Task title</FieldLabel>
+            <Input id="task-title" value={title} onChange={(e) => setTitle(e.target.value)} />
+          </div>
+          <div>
+            <FieldLabel htmlFor="task-desc">Description</FieldLabel>
+            <TextArea id="task-desc" rows={2} value={description} onChange={(e) => setDescription(e.target.value)} />
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <FieldLabel htmlFor="task-prio">Priority</FieldLabel>
+              <Select id="task-prio" value={priority} onChange={(e) => setPriority(e.target.value as TaskPriority)}>
+                <option value="low">Low</option>
+                <option value="medium">Medium</option>
+                <option value="high">High</option>
+              </Select>
+            </div>
+            <div>
+              <FieldLabel htmlFor="task-stat">Status</FieldLabel>
+              <Select id="task-stat" value={status} onChange={(e) => setStatus(e.target.value as TaskStatus)}>
+                <option value="todo">To do</option>
+                <option value="in_progress">In progress</option>
+                <option value="blocked">Blocked</option>
+                <option value="done">Done</option>
+              </Select>
+            </div>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <FieldLabel htmlFor="task-start">Start date</FieldLabel>
+              <Input id="task-start" type="date" value={startDate} onChange={(e) => setStartDate(e.target.value)} />
+            </div>
+            <div>
+              <FieldLabel htmlFor="task-due">Due date</FieldLabel>
+              <Input id="task-due" type="date" value={dueDate} onChange={(e) => setDueDate(e.target.value)} />
+            </div>
+          </div>
+          <label className="flex items-center gap-2 body-6 text-[var(--text-primary)] cursor-pointer">
+            <input type="checkbox" checked={milestone} onChange={(e) => setMilestone(e.target.checked)} />
+            <span>Mark as timeline milestone</span>
+          </label>
+          {tasks.length > 0 ? (
+            <div>
+              <FieldLabel>Depends on</FieldLabel>
+              <div className="max-h-28 overflow-y-auto space-y-1 p-2 rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-secondary)]">
+                {tasks.map((t) => (
+                  <label key={t.id} className="flex items-center gap-2 caption-2 text-[var(--text-primary)] cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={dependencyIds.includes(t.id)}
+                      onChange={() =>
+                        setDependencyIds((prev) =>
+                          prev.includes(t.id) ? prev.filter((x) => x !== t.id) : [...prev, t.id]
+                        )
+                      }
+                    />
+                    <span className="truncate">{t.title}</span>
+                  </label>
+                ))}
+              </div>
+            </div>
+          ) : null}
+          <div className="flex justify-end gap-2">
+            <Button variant="secondary" size="sm" onClick={() => setModalOpen(false)}>Cancel</Button>
+            <Button type="submit" variant="primary" size="sm">Save task</Button>
+          </div>
+        </form>
+      </Modal>
+    </div>
+  );
+}
