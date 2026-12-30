@@ -410,3 +410,72 @@ export function ProjectsModule({
                       <Trash size={16} weight="regular" />
                     </button>
                   </div>
+                </div>
+                {p.description ? (
+                  <p className="body-6 text-[var(--text-secondary)] mt-3">{p.description}</p>
+                ) : null}
+                {p.objectives.length > 0 ? (
+                  <ul className="mt-4 space-y-1 list-disc pl-5 body-6 text-[var(--text-primary)]">
+                    {p.objectives.map((obj, idx) => (
+                      <li key={idx}>{obj}</li>
+                    ))}
+                  </ul>
+                ) : null}
+              </div>
+              {p.tags.length > 0 ? <MetaRow items={p.tags} /> : null}
+            </Surface>
+          ))}
+        </div>
+      )}
+
+      <Modal open={modalOpen} title={editing ? 'Edit project' : 'New research project'} onClose={() => setModalOpen(false)}>
+        <form onSubmit={submit} className="space-y-4">
+          <div>
+            <FieldLabel htmlFor="proj-title" required>Project title</FieldLabel>
+            <Input id="proj-title" value={title} onChange={(e) => setTitle(e.target.value)} error={error} />
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <FieldLabel htmlFor="proj-topic">Topic</FieldLabel>
+              <Input id="proj-topic" value={topic} onChange={(e) => setTopic(e.target.value)} />
+            </div>
+            <div>
+              <FieldLabel htmlFor="proj-status">Status</FieldLabel>
+              <Select id="proj-status" value={status} onChange={(e) => setStatus(e.target.value as ProjectStatus)}>
+                <option value="planning">Planning</option>
+                <option value="active">Active</option>
+                <option value="review">In review</option>
+                <option value="completed">Completed</option>
+                <option value="archived">Archived</option>
+              </Select>
+            </div>
+          </div>
+          <div>
+            <FieldLabel htmlFor="proj-desc">Description</FieldLabel>
+            <TextArea id="proj-desc" rows={3} value={description} onChange={(e) => setDescription(e.target.value)} />
+          </div>
+          <div>
+            <FieldLabel htmlFor="proj-obj">Objectives (one per line)</FieldLabel>
+            <TextArea id="proj-obj" rows={3} value={objectivesText} onChange={(e) => setObjectivesText(e.target.value)} />
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <FieldLabel htmlFor="proj-deadline">Deadline</FieldLabel>
+              <Input id="proj-deadline" type="date" value={deadline} onChange={(e) => setDeadline(e.target.value)} />
+            </div>
+            <div>
+              <FieldLabel htmlFor="proj-tags">Tags (comma separated)</FieldLabel>
+              <Input id="proj-tags" value={tagsText} onChange={(e) => setTagsText(e.target.value)} />
+            </div>
+          </div>
+          <div className="flex justify-end gap-2 pt-2">
+            <Button variant="secondary" size="sm" onClick={() => setModalOpen(false)}>Cancel</Button>
+            <Button type="submit" variant="primary" size="sm" disabled={saving}>
+              {saving ? 'Saving' : editing ? 'Save changes' : 'Create project'}
+            </Button>
+          </div>
+        </form>
+      </Modal>
+    </div>
+  );
+}
