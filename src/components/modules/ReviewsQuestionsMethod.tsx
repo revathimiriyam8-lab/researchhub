@@ -533,3 +533,79 @@ export function MethodologyModule({
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-[var(--border-subtle)] body-6 text-[var(--text-primary)]">
+                      {m.variables.map((v, idx) => (
+                        <tr key={idx}>
+                          <td className="py-2 pr-4 font-medium">{v.name}</td>
+                          <td className="py-2 pr-4 capitalize text-[var(--text-secondary)]">{v.role}</td>
+                          <td className="py-2 text-[var(--text-secondary)]">{v.measurement}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              ) : null}
+              {m.procedures.length > 0 ? (
+                <div>
+                  <p className="title-5 text-[var(--text-tertiary)] mb-1">Procedure steps</p>
+                  <ol className="list-decimal pl-5 space-y-1 body-6 text-[var(--text-primary)]">
+                    {m.procedures.map((step, i) => <li key={i}>{step}</li>)}
+                  </ol>
+                </div>
+              ) : null}
+              {m.controls || m.ethicsNotes ? (
+                <MetaRow items={[m.controls ? `Controls: ${m.controls}` : '', m.ethicsNotes ? `Ethics: ${m.ethicsNotes}` : '']} />
+              ) : null}
+            </Surface>
+          ))}
+        </div>
+      )}
+
+      <Modal open={modalOpen} title={editing ? 'Edit methodology plan' : 'New methodology plan'} onClose={() => setModalOpen(false)} wide>
+        <form onSubmit={submit} className="space-y-4">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div className="sm:col-span-2">
+              <FieldLabel htmlFor="meth-title" required>Plan title</FieldLabel>
+              <Input id="meth-title" value={title} onChange={(e) => setTitle(e.target.value)} />
+            </div>
+            <div>
+              <FieldLabel htmlFor="meth-app">Approach</FieldLabel>
+              <Select id="meth-app" value={approach} onChange={(e) => setApproach(e.target.value as MethodologyPlan['approach'])}>
+                <option value="qualitative">Qualitative</option>
+                <option value="quantitative">Quantitative</option>
+                <option value="mixed">Mixed methods</option>
+                <option value="theoretical">Theoretical</option>
+                <option value="computational">Computational</option>
+              </Select>
+            </div>
+          </div>
+          <div>
+            <FieldLabel htmlFor="meth-design">Design summary</FieldLabel>
+            <TextArea id="meth-design" rows={2} value={design} onChange={(e) => setDesign(e.target.value)} />
+          </div>
+          <div>
+            <FieldLabel htmlFor="meth-vars">Variables (one per line: name | role | measurement)</FieldLabel>
+            <TextArea id="meth-vars" rows={3} value={variablesText} onChange={(e) => setVariablesText(e.target.value)} placeholder="Condition | independent | categorical&#10;Latency | dependent | milliseconds" />
+          </div>
+          <div>
+            <FieldLabel htmlFor="meth-proc">Procedures (one step per line)</FieldLabel>
+            <TextArea id="meth-proc" rows={3} value={proceduresText} onChange={(e) => setProceduresText(e.target.value)} />
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <FieldLabel htmlFor="meth-ctrl">Controls</FieldLabel>
+              <Input id="meth-ctrl" value={controls} onChange={(e) => setControls(e.target.value)} />
+            </div>
+            <div>
+              <FieldLabel htmlFor="meth-ethics">Ethics and data notes</FieldLabel>
+              <Input id="meth-ethics" value={ethicsNotes} onChange={(e) => setEthicsNotes(e.target.value)} />
+            </div>
+          </div>
+          <div className="flex justify-end gap-2">
+            <Button variant="secondary" size="sm" onClick={() => setModalOpen(false)}>Cancel</Button>
+            <Button type="submit" variant="primary" size="sm">Save plan</Button>
+          </div>
+        </form>
+      </Modal>
+    </div>
+  );
+}
