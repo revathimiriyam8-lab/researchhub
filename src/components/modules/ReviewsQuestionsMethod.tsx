@@ -74,3 +74,80 @@ export function LiteratureReviewModule({
         theme: theme.trim(),
         synthesis,
         projectId,
+        order: editing?.order || reviews.length + 1,
+        entries: editing?.entries || [],
+      },
+      editing?.id
+    );
+    setModalOpen(false);
+  };
+
+  const addComparison = async (section: LiteratureReviewSection) => {
+    await onSave(
+      {
+        entries: [
+          ...section.entries,
+          {
+            paperId: compPaperId,
+            summary: compSummary.trim(),
+            methodology: compMethod.trim(),
+            keyFindings: compFindings.trim(),
+            limitations: compLimit.trim(),
+          },
+        ],
+      },
+      section.id
+    );
+    setCompPaperId('');
+    setCompSummary('');
+    setCompMethod('');
+    setCompFindings('');
+    setCompLimit('');
+    setAddingToId(null);
+  };
+
+  const paperTitle = (id: string) => papers.find((p) => p.id === id)?.title || 'Unlinked source';
+
+  return (
+    <div className="space-y-6">
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 no-print">
+        <div>
+          <h1 className="heading-4 text-[var(--text-primary)]">Literature review</h1>
+          <p className="body-6 text-[var(--text-secondary)] mt-1">
+            Group papers by theme, compare findings side by side, and print review sections.
+          </p>
+        </div>
+        <div className="flex items-center gap-2">
+          <Button variant="secondary" size="sm" onClick={() => window.print()}>
+            <Printer size={16} weight="regular" />
+            <span>Print review</span>
+          </Button>
+          <Button variant="primary" size="sm" onClick={openNew}>
+            <Plus size={16} weight="regular" />
+            <span>New theme section</span>
+          </Button>
+        </div>
+      </div>
+
+      {reviews.length === 0 ? (
+        <EmptyState
+          title="No review sections created"
+          description="Create thematic sections to synthesize research findings and compare methods across papers."
+          actionLabel="Create theme section"
+          onAction={openNew}
+        />
+      ) : (
+        <div className="space-y-6">
+          {reviews.map((sec) => (
+            <Surface key={sec.id} className="p-6 space-y-4">
+              <div className="flex items-start justify-between gap-4">
+                <div>
+                  <h2 className="heading-5 text-[var(--text-primary)]">{sec.title}</h2>
+                  <MetaRow items={[sec.theme || 'General theme', `${sec.entries.length} compared source(s)`]} className="mt-1" />
+                </div>
+                <div className="flex items-center gap-1 no-print shrink-0">
+                  <Button variant="secondary" size="xsm" onClick={() => setAddingToId(addingToId === sec.id ? null : sec.id)}>
+                    Add comparison row
+                  </Button>
+                  <button
+                    type="button"
