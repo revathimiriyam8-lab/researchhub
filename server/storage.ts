@@ -56,3 +56,62 @@ const COLLECTION_FILES = {
 } as const;
 
 export type CollectionName = keyof typeof COLLECTION_FILES;
+
+export function getCollectionPath(name: CollectionName): string {
+  ensureStorageDirs();
+  return assertInsideDir(path.join(DATA_DIR, COLLECTION_FILES[name]), DATA_DIR);
+}
+
+export function readCollection<T>(name: CollectionName): T[] {
+  const filePath = getCollectionPath(name);
+  if (!fs.existsSync(filePath)) {
+    writeJsonAtomic(filePath, []);
+    return [];
+  }
+  try {
+    const raw = fs.readFileSync(filePath, 'utf-8');
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? (parsed as T[]) : [];
+  } catch {
+    return [];
+  }
+}
+
+export function writeCollection<T>(name: CollectionName, records: T[]): void {
+  const filePath = getCollectionPath(name);
+  writeJsonAtomic(filePath, records);
+}
+
+export function writeJsonAtomic(filePath: string, data: unknown): void {
+  ensureStorageDirs();
+  const dir = path.dirname(filePath);
+  const tempPath = path.join(
+    dir,
+    `.${path.basename(filePath)}.${crypto.randomBytes(6).toString('hex')}.tmp`
+  );
+  const payload = JSON.stringify(data, null, 2);
+  const fd = fs.openSync(tempPath, 'w', 0o600);
+  try {
+    fs.writeFileSync(fd, payload, 'utf-8');
+    fs.fsyncSync(fd);
+  } finally {
+    fs.closeSync(fd);
+  }
+  fs.renameSync(tempPath, filePath);
+}
+
+export function initAllCollections(): void {
+  ensureStorageDirs();
+  for (const name of Object.keys(COLLECTION_FILES) as CollectionName[]) {
+    const filePath = getCollectionPath(name);
+    if (!fs.existsSync(filePath)) {
+      writeJsonAtomic(filePath, []);
+    }
+  }
+}
+
+export function sanitizeFilename(rawName: string): string {
+  const base = path.basename(rawName || 'file.txt');
+  const cleaned = base.replace(/[^a-zA-Z0-9._-]/g, '_').slice(0, 80);
+  return cleaned || 'file.txt';
+}
