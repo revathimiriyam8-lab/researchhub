@@ -55,3 +55,61 @@ export default function App() {
         ...workspace,
         settings: { ...workspace.settings, theme: next },
       };
+      setWorkspace(updated);
+      try {
+        await apiRequest('/api/settings/preferences', {
+          method: 'PUT',
+          body: JSON.stringify({
+            citationStyle: updated.settings.citationStyle,
+            theme: next,
+            compactTables: updated.settings.compactTables,
+            autoBackupOnExport: updated.settings.autoBackupOnExport,
+            defaultProjectId: updated.settings.defaultProjectId,
+          }),
+        });
+      } catch {
+        // visual theme already toggled
+      }
+    }
+  };
+
+  const handleAuthSuccess = (ws: WorkspacePayload) => {
+    setWorkspace(ws);
+    setTheme(ws.settings.theme || 'light');
+    setView('workspace');
+  };
+
+  const handleLogout = async () => {
+    try {
+      await apiRequest('/api/auth/logout', { method: 'POST' });
+    } catch {
+      // clear local session regardless
+    }
+    setMemoryToken(null);
+    setWorkspace(null);
+    setView('landing');
+  };
+
+  if (booting) {
+    return (
+      <div className="min-h-screen bg-[var(--surface-canvas)] p-8 max-w-5xl mx-auto">
+        <WorkspaceSkeleton />
+      </div>
+    );
+  }
+
+  return (
+    <>
+      {view === 'workspace' && workspace ? (
+        <WorkspaceShell
+          workspace={workspace}
+          theme={theme}
+          onToggleTheme={handleToggleTheme}
+          onUpdateWorkspace={(next) => {
+            setWorkspace(next);
+            if (next.settings.theme && next.settings.theme !== theme) {
+              setTheme(next.settings.theme);
+            }
+          }}
+          onLogout={handleLogout}
+        />
