@@ -382,3 +382,67 @@ export function RevealSection({
     >
       {children}
     </section>
+  );
+}
+
+/**
+ * Mandatory word-by-word scroll illumination tagline reveal.
+ * Uses a single requestAnimationFrame-throttled scroll check and honors prefers-reduced-motion.
+ */
+export function TaglineReveal({ text }: { text: string }) {
+  const containerRef = useRef<HTMLDivElement>(null);
+  const words = text.split(/\s+/);
+  const [progress, setProgress] = useState(0);
+
+  useEffect(() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      setProgress(1);
+      return;
+    }
+    let rafId = 0;
+    const update = () => {
+      rafId = 0;
+      const el = containerRef.current;
+      if (!el) return;
+      const rect = el.getBoundingClientRect();
+      const vh = window.innerHeight || 800;
+      const start = vh * 0.85;
+      const end = vh * 0.25;
+      const raw = (start - rect.top) / (start - end);
+      setProgress(Math.max(0, Math.min(1, raw)));
+    };
+    const onScroll = () => {
+      if (!rafId) rafId = window.requestAnimationFrame(update);
+    };
+    update();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      if (rafId) window.cancelAnimationFrame(rafId);
+    };
+  }, []);
+
+  return (
+    <div ref={containerRef} className="max-w-[680px]">
+      <p className="heading-3 flex flex-wrap gap-x-2 gap-y-1" aria-label={text}>
+        {words.map((word, idx) => {
+          const threshold = idx / Math.max(1, words.length);
+          const local = Math.max(0, Math.min(1, (progress - threshold * 0.85) / 0.18));
+          const opacity = 0.28 + local * 0.72;
+          return (
+            <span
+              key={`${idx}-${word}`}
+              style={{
+                opacity,
+                transition: 'opacity 360ms cubic-bezier(0.22, 1, 0.36, 1)',
+              }}
+              className="text-[var(--text-primary)]"
+            >
+              {word}
+            </span>
+          );
+        })}
+      </p>
+    </div>
+  );
+}
