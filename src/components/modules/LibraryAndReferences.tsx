@@ -160,3 +160,83 @@ export function LibraryModule({
         <div className="sm:w-56">
           <Select value={projectFilter} onChange={(e) => setProjectFilter(e.target.value)}>
             <option value="all">All projects</option>
+            {projects.map((p) => (
+              <option key={p.id} value={p.id}>
+                {p.title}
+              </option>
+            ))}
+          </Select>
+        </div>
+      </div>
+
+      {filtered.length === 0 ? (
+        <EmptyState
+          title="No paper records stored"
+          description="Add papers manually here or import BibTeX and RIS files from the Reference Manager."
+          actionLabel="Add paper"
+          onAction={openNew}
+        />
+      ) : (
+        <div className="divide-y divide-[var(--border-subtle)] bg-[var(--surface-primary)] border border-[var(--border-primary)] rounded-2xl">
+          {filtered.map((p) => (
+            <div key={p.id} className="p-5 flex flex-col gap-2">
+              <div className="flex items-start justify-between gap-4">
+                <div className="min-w-0">
+                  <h2 className="title-2 text-[var(--text-primary)]">{p.title}</h2>
+                  <MetaRow
+                    items={[
+                      p.authors.join(', ') || 'No authors listed',
+                      p.year || 'n.d.',
+                      p.venue || 'Unspecified venue',
+                      p.doi ? `DOI ${p.doi}` : '',
+                    ]}
+                    className="mt-1"
+                  />
+                </div>
+                <div className="flex items-center gap-1 shrink-0">
+                  <Button
+                    variant="secondary"
+                    size="xsm"
+                    onClick={async () => {
+                      await onAddToReading(p);
+                      setNotice(`Added "${p.title}" to reading queue.`);
+                    }}
+                  >
+                    Queue reading
+                  </Button>
+                  <button
+                    type="button"
+                    onClick={() => openEdit(p)}
+                    aria-label={`Edit ${p.title}`}
+                    className="p-2 rounded-lg text-[var(--text-secondary)] hover:bg-[var(--surface-primary-hover)] cursor-pointer"
+                  >
+                    <PencilSimple size={16} weight="regular" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => onDelete(p.id)}
+                    aria-label={`Delete ${p.title}`}
+                    className="p-2 rounded-lg text-[var(--text-secondary)] hover:bg-[var(--surface-error-subtle)] hover:text-[var(--text-error)] cursor-pointer"
+                  >
+                    <Trash size={16} weight="regular" />
+                  </button>
+                </div>
+              </div>
+              {p.abstract ? (
+                <p className="body-6 text-[var(--text-secondary)]">{p.abstract}</p>
+              ) : null}
+              <MetaRow
+                items={[
+                  ...p.keywords.slice(0, 5),
+                  p.verificationNote || 'Locally stored record (unverified offline)',
+                ]}
+              />
+            </div>
+          ))}
+        </div>
+      )}
+
+      <Modal open={modalOpen} title={editing ? 'Edit paper record' : 'Add paper record'} onClose={() => setModalOpen(false)} wide>
+        <form onSubmit={submit} className="space-y-4">
+          <div>
+            <FieldLabel htmlFor="pap-title" required>Title</FieldLabel>
