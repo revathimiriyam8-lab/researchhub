@@ -56,3 +56,62 @@ export function AuthView({ mode, onSwitchMode, onBack, onSuccess }: AuthViewProp
       });
       setMemoryToken(res.token);
       onSuccess(res.workspace);
+    } catch (err) {
+      setServerError(err instanceof Error ? err.message : 'Unable to complete request.');
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  return (
+    <div className="min-h-screen bg-[var(--surface-canvas)] flex flex-col">
+      <header className="w-full max-w-6xl mx-auto px-6 py-6 flex items-center justify-between gap-4">
+        <button
+          type="button"
+          onClick={onBack}
+          className="inline-flex items-center gap-2 title-3 text-[var(--text-primary)] hover:opacity-80 motion-surface cursor-pointer whitespace-nowrap shrink-0"
+        >
+          <BrandMark size={28} />
+          <span>ResearchHub</span>
+        </button>
+        <Button variant="tertiary" size="sm" onClick={onBack}>
+          <ArrowLeft size={16} weight="regular" />
+          <span>Back to home</span>
+        </Button>
+      </header>
+
+      <main className="flex-1 flex items-center justify-center px-6 py-12">
+        <div className="w-full max-w-md">
+          <Surface className="p-8">
+            <h1 className="heading-5 text-[var(--text-primary)]">
+              {mode === 'login' ? 'Sign in to ResearchHub' : 'Create your local workspace'}
+            </h1>
+            <p className="body-6 text-[var(--text-secondary)] mt-2">
+              {mode === 'login'
+                ? 'Access your saved projects, papers, notes, and local JSON archive.'
+                : 'Your account and research records are stored privately in local JSON files.'}
+            </p>
+
+            {serverError ? (
+              <div className="mt-4">
+                <NoticeBanner tone="error" message={serverError} onDismiss={() => setServerError('')} />
+              </div>
+            ) : null}
+
+            <form onSubmit={handleSubmit} className="mt-6 space-y-4" noValidate>
+              {mode === 'register' ? (
+                <div>
+                  <FieldLabel htmlFor="auth-name" required>
+                    Full name
+                  </FieldLabel>
+                  <Input
+                    id="auth-name"
+                    type="text"
+                    autoComplete="name"
+                    value={name}
+                    onChange={(e) => setName(e.target.value)}
+                    placeholder="Dr. Ananya Rao"
+                    error={errors.name}
+                  />
+                </div>
+              ) : null}
