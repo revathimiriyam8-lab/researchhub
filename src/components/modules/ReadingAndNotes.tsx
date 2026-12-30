@@ -238,3 +238,83 @@ export function ReadingModule({
                   rows={4}
                   key={activeItem.id}
                   defaultValue={activeItem.summary}
+                  onBlur={(e) => {
+                    if (e.target.value !== activeItem.summary) {
+                      onSave({ summary: e.target.value }, activeItem.id);
+                    }
+                  }}
+                  placeholder="Record main findings, methods, and relevance to your research question."
+                />
+              </div>
+
+              <div className="space-y-3 pt-4 border-t border-[var(--border-subtle)]">
+                <h3 className="title-3 text-[var(--text-primary)]">Annotations</h3>
+                {activeItem.annotations.length === 0 ? (
+                  <p className="caption-2 text-[var(--text-secondary)]">No annotations recorded yet.</p>
+                ) : (
+                  <div className="space-y-3">
+                    {activeItem.annotations.map((ann) => (
+                      <div key={ann.id} className="p-3 rounded-lg bg-[var(--surface-secondary)] border border-[var(--border-subtle)]">
+                        <MetaRow items={[ann.pageOrSection, new Date(ann.createdAt).toLocaleDateString()]} />
+                        {ann.quote ? (
+                          <p className="body-6 text-[var(--text-primary)] mt-1">"{ann.quote}"</p>
+                        ) : null}
+                        {ann.comment ? (
+                          <p className="caption-2 text-[var(--text-secondary)] mt-1">{ann.comment}</p>
+                        ) : null}
+                      </div>
+                    ))}
+                  </div>
+                )}
+
+                <form onSubmit={addAnnotation} className="space-y-3 pt-2">
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <Input
+                      value={annSection}
+                      onChange={(e) => setAnnSection(e.target.value)}
+                      placeholder="Page or section"
+                    />
+                    <div className="sm:col-span-2">
+                      <Input
+                        value={annQuote}
+                        onChange={(e) => setAnnQuote(e.target.value)}
+                        placeholder="Short passage or excerpt"
+                      />
+                    </div>
+                  </div>
+                  <div className="flex flex-col sm:flex-row gap-3">
+                    <div className="flex-1">
+                      <Input
+                        value={annComment}
+                        onChange={(e) => setAnnComment(e.target.value)}
+                        placeholder="Analytical commentary"
+                      />
+                    </div>
+                    <Button type="submit" variant="secondary" size="sm">Add annotation</Button>
+                  </div>
+                </form>
+              </div>
+            </Surface>
+          ) : null}
+        </div>
+      )}
+
+      <Modal open={modalOpen} title="Add to reading workspace" onClose={() => setModalOpen(false)}>
+        <form onSubmit={createItem} className="space-y-4">
+          <div>
+            <FieldLabel htmlFor="new-read-paper">Linked paper</FieldLabel>
+            <Select id="new-read-paper" value={paperId} onChange={(e) => setPaperId(e.target.value)}>
+              <option value="">Standalone reading item</option>
+              {papers.map((p) => (
+                <option key={p.id} value={p.id}>{p.title}</option>
+              ))}
+            </Select>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <FieldLabel htmlFor="new-read-list">Reading list name</FieldLabel>
+              <Input id="new-read-list" value={listName} onChange={(e) => setListName(e.target.value)} />
+            </div>
+            <div>
+              <FieldLabel htmlFor="new-read-prio">Priority</FieldLabel>
+              <Select id="new-read-prio" value={priority} onChange={(e) => setPriority(e.target.value as 'low' | 'medium' | 'high')}>
