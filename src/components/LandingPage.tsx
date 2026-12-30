@@ -153,3 +153,80 @@ export function LandingPage({
       <div className="fixed top-4 left-0 right-0 z-40 px-4 flex justify-center pointer-events-none no-print">
         <header className="pointer-events-auto flex items-center gap-6 md:gap-8 px-4 py-2 rounded-2xl border border-[var(--border-primary)] bg-[var(--surface-nav)] backdrop-blur-md">
           <a
+            href="#top"
+            className="inline-flex items-center gap-2 title-4 text-[var(--text-primary)] whitespace-nowrap shrink-0"
+          >
+            <BrandMark size={24} />
+            <span>ResearchHub</span>
+          </a>
+
+          <nav className="hidden md:flex items-center gap-6" aria-label="Primary navigation">
+            {navLinks.map((link) => (
+              <a
+                key={link.href}
+                href={link.href}
+                className="title-4 text-[var(--text-secondary)] hover:text-[var(--text-primary)] underline-offset-4 hover:underline motion-surface whitespace-nowrap shrink-0"
+              >
+                {link.label}
+              </a>
+            ))}
+          </nav>
+
+          <div className="hidden md:flex items-center gap-2 shrink-0">
+            <button
+              type="button"
+              onClick={onToggleTheme}
+              aria-label={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
+              className="p-2 rounded-lg text-[var(--text-secondary)] hover:bg-[var(--surface-primary-hover)] hover:text-[var(--text-primary)] motion-surface cursor-pointer"
+            >
+              {theme === 'dark' ? <Sun size={18} weight="regular" /> : <Moon size={18} weight="regular" />}
+            </button>
+            <Button variant="primary" size="sm" onClick={() => onOpenAuth('register')}>
+              Open workspace
+            </Button>
+          </div>
+
+          <button
+            type="button"
+            onClick={() => setMobileMenuOpen((prev) => !prev)}
+            aria-label={mobileMenuOpen ? 'Close menu' : 'Open menu'}
+            aria-expanded={mobileMenuOpen}
+            className="md:hidden p-2 rounded-lg text-[var(--text-primary)] hover:bg-[var(--surface-primary-hover)] motion-surface cursor-pointer"
+          >
+            {mobileMenuOpen ? <X size={20} weight="regular" /> : <List size={20} weight="regular" />}
+          </button>
+        </header>
+      </div>
+
+      {/* Full height mobile drawer */}
+      {mobileMenuOpen ? (
+        <div
+          className="fixed inset-0 z-30 md:hidden bg-[var(--surface-nav)] backdrop-blur-xl flex flex-col justify-center px-8 gap-6"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Mobile navigation"
+        >
+          {navLinks.map((link, idx) => (
+            <a
+              key={link.href}
+              href={link.href}
+              onClick={() => setMobileMenuOpen(false)}
+              className="heading-4 text-[var(--text-primary)] motion-layout"
+              style={{
+                transitionDelay: `${Math.min(idx * 60, 240)}ms`,
+              }}
+            >
+              {link.label}
+            </a>
+          ))}
+          <HairlineDivider />
+          <div className="flex flex-col gap-3">
+            <Button
+              variant="primary"
+              size="md"
+              onClick={() => {
+                setMobileMenuOpen(false);
+                onOpenAuth('register');
+              }}
+            >
+              Open workspace
