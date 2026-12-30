@@ -230,3 +230,81 @@ export function LandingPage({
               }}
             >
               Open workspace
+            </Button>
+            <Button
+              variant="secondary"
+              size="md"
+              onClick={() => {
+                setMobileMenuOpen(false);
+                onOpenAuth('login');
+              }}
+            >
+              Sign in
+            </Button>
+            <Button
+              variant="tertiary"
+              size="sm"
+              onClick={onToggleTheme}
+            >
+              {theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
+            </Button>
+          </div>
+        </div>
+      ) : null}
+
+      <main id="main-content">
+        {/* Hero Section */}
+        <section id="top" className="max-w-6xl mx-auto px-6 pt-32 pb-20 md:pt-40 md:pb-24">
+          <div className="max-w-[680px]">
+            <h1 className="heading-1 hero-gradient-text">
+              Organize every study
+              <br />
+              keep your work local
+            </h1>
+            <p className="body-3 text-[var(--text-secondary)] mt-6 max-w-[620px]">
+              ResearchHub brings projects, papers, citations, notes, literature reviews, experiment logs, CSV analysis, and manuscript drafts into one quiet academic workspace stored in local JSON files.
+            </p>
+            <div className="mt-8 flex flex-wrap items-center gap-4">
+              <Button variant="primary" size="md" onClick={() => onOpenAuth('register')}>
+                <span>Start your workspace</span>
+                <ArrowRight size={16} weight="regular" />
+              </Button>
+            </div>
+            <div className="mt-6">
+              <MetaRow
+                items={[
+                  'Tagline: Organize Knowledge. Advance Discovery.',
+                  'Zero API keys',
+                  'BibTeX and RIS support',
+                  'Offline JSON storage',
+                ]}
+              />
+            </div>
+          </div>
+
+          {/* Interactive Workspace Preview */}
+          <div className="mt-16 bg-[var(--surface-primary)] border border-[var(--border-primary)] rounded-2xl p-4 md:p-6">
+            <div className="flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-[var(--border-subtle)]">
+              <div className="flex flex-wrap items-center gap-2" role="tablist" aria-label="Workspace preview modules">
+                {PREVIEW_TABS.map((tab) => {
+                  const active = tab.id === activePreview;
+                  return (
+                    <button
+                      key={tab.id}
+                      type="button"
+                      role="tab"
+                      aria-selected={active}
+                      onClick={() => setActivePreview(tab.id)}
+                      className={`button-sm px-3 py-2 rounded-lg motion-surface cursor-pointer whitespace-nowrap shrink-0 ${
+                        active
+                          ? 'bg-[var(--action-primary)] text-[#faf8f4]'
+                          : 'bg-[var(--surface-secondary)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+                      }`}
+                    >
+                      {tab.label}
+                    </button>
+                  );
+                })}
+              </div>
+              <span className="caption-4 text-[var(--text-tertiary)]">
+                Interactive structural preview
