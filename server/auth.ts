@@ -49,3 +49,53 @@ function signToken(userId: string): string {
 
 function verifyToken(token: string): string | null {
   const parts = token.split('.');
+  if (parts.length !== 2) return null;
+  const [payload, sig] = parts;
+  const expected = crypto.createHmac('sha256', SESSION_SECRET).update(payload).digest('base64url');
+  const a = Buffer.from(sig);
+  const b = Buffer.from(expected);
+  if (a.length !== b.length || !crypto.timingSafeEqual(a, b)) return null;
+  try {
+    const parsed = JSON.parse(Buffer.from(payload, 'base64url').toString('utf-8')) as {
+      uid?: string;
+      exp?: number;
+    };
+    if (!parsed.uid || !parsed.exp || Date.now() > parsed.exp) return null;
+    return parsed.uid;
+  } catch {
+    return null;
+  }
+}
+
+function parseCookies(header: string | undefined): Record<string, string> {
+  const map: Record<string, string> = {};
+  if (!header) return map;
+  for (const part of header.split(';')) {
+    const idx = part.indexOf('=');
+    if (idx === -1) continue;
+    const key = part.slice(0, idx).trim();
+    const val = part.slice(idx + 1).trim();
+    map[key] = decodeURIComponent(val);
+  }
+  return map;
+}
+
+export function setSessionCookie(res: Response, userId: string): string {
+  const token = signToken(userId);
+  const maxAge = Math.floor(SESSION_TTL_MS / 1000);
+  res.setHeader(
+    'Set-Cookie',
+    `${COOKIE_NAME}=${encodeURIComponent(token)}; Path=/; Max-Age=${maxAge}; HttpOnly; Secure; SameSite=None; Partitioned`
+  );
+  return token;
+}
+
+export function clearSessionCookie(res: Response): void {
+  res.setHeader(
+    'Set-Cookie',
+    `${COOKIE_NAME}=; Path=/; Max-Age=0; HttpOnly; Secure; SameSite=None; Partitioned`
+  );
+}
+
+export function extractAuthenticatedUser(req: Request): UserProfile | null {
+  let token: string | undefined;
