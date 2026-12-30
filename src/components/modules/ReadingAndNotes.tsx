@@ -318,3 +318,82 @@ export function ReadingModule({
             <div>
               <FieldLabel htmlFor="new-read-prio">Priority</FieldLabel>
               <Select id="new-read-prio" value={priority} onChange={(e) => setPriority(e.target.value as 'low' | 'medium' | 'high')}>
+                <option value="low">Low</option>
+                <option value="medium">Medium</option>
+                <option value="high">High</option>
+              </Select>
+            </div>
+          </div>
+          <div className="flex justify-end gap-2">
+            <Button variant="secondary" size="sm" onClick={() => setModalOpen(false)}>Cancel</Button>
+            <Button type="submit" variant="primary" size="sm">Add item</Button>
+          </div>
+        </form>
+      </Modal>
+    </div>
+  );
+}
+
+export function NotesModule({
+  notes,
+  papers,
+  projects,
+  onSave,
+  onDelete,
+}: {
+  notes: ResearchNote[];
+  papers: Paper[];
+  projects: Project[];
+  onSave: (data: Partial<ResearchNote>, id?: string) => Promise<void>;
+  onDelete: (id: string) => Promise<void>;
+}) {
+  const [search, setSearch] = useState('');
+  const [folderFilter, setFolderFilter] = useState('all');
+  const [modalOpen, setModalOpen] = useState(false);
+  const [editing, setEditing] = useState<ResearchNote | null>(null);
+  const [selectedId, setSelectedId] = useState<string>(notes[0]?.id || '');
+
+  const [title, setTitle] = useState('');
+  const [folder, setFolder] = useState('General');
+  const [content, setContent] = useState('');
+  const [tagsText, setTagsText] = useState('');
+  const [linkedPaperIds, setLinkedPaperIds] = useState<string[]>([]);
+  const [linkedNoteIds, setLinkedNoteIds] = useState<string[]>([]);
+  const [projectId, setProjectId] = useState('');
+
+  const folders = useMemo(
+    () => Array.from(new Set(['General', ...notes.map((n) => n.folder || 'General')])),
+    [notes]
+  );
+
+  const filtered = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    return notes.filter((n) => {
+      if (folderFilter !== 'all' && (n.folder || 'General') !== folderFilter) return false;
+      if (!q) return true;
+      return `${n.title} ${n.content} ${n.tags.join(' ')} ${n.folder}`.toLowerCase().includes(q);
+    });
+  }, [notes, search, folderFilter]);
+
+  const activeNote = notes.find((n) => n.id === selectedId) || filtered[0] || null;
+  const backlinks = activeNote
+    ? notes.filter((other) => other.id !== activeNote.id && other.linkedNoteIds.includes(activeNote.id))
+    : [];
+
+  const openNew = () => {
+    setEditing(null);
+    setTitle('');
+    setFolder('General');
+    setContent('');
+    setTagsText('');
+    setLinkedPaperIds([]);
+    setLinkedNoteIds([]);
+    setProjectId(projects[0]?.id || '');
+    setModalOpen(true);
+  };
+
+  const openEdit = (n: ResearchNote) => {
+    setEditing(n);
+    setTitle(n.title);
+    setFolder(n.folder || 'General');
+    setContent(n.content);
