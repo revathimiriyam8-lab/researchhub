@@ -204,3 +204,72 @@ export function DashboardModule({
               ))}
             </div>
           )}
+        </Surface>
+      </div>
+
+      <Surface className="p-6">
+        <h2 className="heading-6 text-[var(--text-primary)] mb-4">Research activity</h2>
+        {recentActivity.length === 0 ? (
+          <p className="body-6 text-[var(--text-secondary)]">Activity across your modules will appear here.</p>
+        ) : (
+          <div className="divide-y divide-[var(--border-subtle)]">
+            {recentActivity.map((ev) => (
+              <div key={ev.id} className="py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-1">
+                <p className="body-6 text-[var(--text-primary)]">{ev.summary}</p>
+                <MetaRow items={[ev.module, new Date(ev.createdAt).toLocaleDateString()]} />
+              </div>
+            ))}
+          </div>
+        )}
+      </Surface>
+    </div>
+  );
+}
+
+export function ProjectsModule({
+  projects,
+  onSave,
+  onDelete,
+}: {
+  projects: Project[];
+  onSave: (data: Partial<Project>, id?: string) => Promise<void>;
+  onDelete: (id: string) => Promise<void>;
+}) {
+  const [filter, setFilter] = useState<'all' | ProjectStatus>('all');
+  const [search, setSearch] = useState('');
+  const [modalOpen, setModalOpen] = useState(false);
+  const [editing, setEditing] = useState<Project | null>(null);
+
+  const [title, setTitle] = useState('');
+  const [topic, setTopic] = useState('');
+  const [description, setDescription] = useState('');
+  const [objectivesText, setObjectivesText] = useState('');
+  const [status, setStatus] = useState<ProjectStatus>('active');
+  const [deadline, setDeadline] = useState('');
+  const [tagsText, setTagsText] = useState('');
+  const [error, setError] = useState('');
+  const [saving, setSaving] = useState(false);
+
+  const filtered = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    return projects.filter((p) => {
+      if (filter !== 'all' && p.status !== filter) return false;
+      if (!q) return true;
+      return `${p.title} ${p.topic} ${p.description} ${p.tags.join(' ')}`.toLowerCase().includes(q);
+    });
+  }, [projects, filter, search]);
+
+  const openNew = () => {
+    setEditing(null);
+    setTitle('');
+    setTopic('');
+    setDescription('');
+    setObjectivesText('');
+    setStatus('active');
+    setDeadline('');
+    setTagsText('');
+    setError('');
+    setModalOpen(true);
+  };
+
+  const openEdit = (p: Project) => {
