@@ -158,3 +158,83 @@ export function ReadingModule({
                     items={[
                       item.listName,
                       item.status.replace('_', ' '),
+                      `${item.progress}%`,
+                      item.priority,
+                    ]}
+                    className="mt-1"
+                  />
+                  <div className="mt-2 h-1.5 w-full rounded-full bg-[var(--surface-tertiary)] overflow-hidden">
+                    <div
+                      className="h-full bg-[var(--action-primary)]"
+                      style={{ width: `${Math.min(100, Math.max(0, item.progress))}%` }}
+                    />
+                  </div>
+                </button>
+              );
+            })}
+          </div>
+
+          {activeItem ? (
+            <Surface className="lg:col-span-7 p-6 space-y-6">
+              <div className="flex items-start justify-between gap-4">
+                <div>
+                  <h2 className="heading-6 text-[var(--text-primary)]">
+                    {paperMap.get(activeItem.paperId)?.title || activeItem.listName}
+                  </h2>
+                  <MetaRow items={[activeItem.listName, activeItem.priority, `${activeItem.annotations.length} annotation(s)`]} />
+                </div>
+                <button
+                  type="button"
+                  onClick={() => onDelete(activeItem.id)}
+                  aria-label="Remove reading item"
+                  className="p-2 rounded-lg text-[var(--text-secondary)] hover:bg-[var(--surface-error-subtle)] hover:text-[var(--text-error)] cursor-pointer"
+                >
+                  <Trash size={16} weight="regular" />
+                </button>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <FieldLabel htmlFor="read-status">Reading status</FieldLabel>
+                  <Select
+                    id="read-status"
+                    value={activeItem.status}
+                    onChange={(e) => {
+                      const nextStatus = e.target.value as ReadingStatus;
+                      onSave(
+                        {
+                          status: nextStatus,
+                          progress: nextStatus === 'completed' ? 100 : activeItem.progress,
+                        },
+                        activeItem.id
+                      );
+                    }}
+                  >
+                    <option value="unread">Unread</option>
+                    <option value="in_progress">In progress</option>
+                    <option value="completed">Completed</option>
+                    <option value="revisit">Revisit</option>
+                  </Select>
+                </div>
+                <div>
+                  <FieldLabel htmlFor="read-prog">Progress ({activeItem.progress}%)</FieldLabel>
+                  <input
+                    id="read-prog"
+                    type="range"
+                    min={0}
+                    max={100}
+                    step={5}
+                    value={activeItem.progress}
+                    onChange={(e) => onSave({ progress: Number(e.target.value) }, activeItem.id)}
+                    className="w-full accent-[#49384F] mt-2"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <FieldLabel htmlFor="read-summary">Critical summary</FieldLabel>
+                <TextArea
+                  id="read-summary"
+                  rows={4}
+                  key={activeItem.id}
+                  defaultValue={activeItem.summary}
