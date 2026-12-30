@@ -380,3 +380,79 @@ export function QuestionsModule({
               </Select>
             </div>
           </div>
+          <div>
+            <FieldLabel htmlFor="rq-statement" required>Statement</FieldLabel>
+            <TextArea id="rq-statement" rows={3} value={statement} onChange={(e) => setStatement(e.target.value)} />
+          </div>
+          <div>
+            <FieldLabel htmlFor="rq-rationale">Rationale or context</FieldLabel>
+            <TextArea id="rq-rationale" rows={2} value={rationale} onChange={(e) => setRationale(e.target.value)} />
+          </div>
+          <div className="flex justify-end gap-2">
+            <Button variant="secondary" size="sm" onClick={() => setModalOpen(false)}>Cancel</Button>
+            <Button type="submit" variant="primary" size="sm">Save entry</Button>
+          </div>
+        </form>
+      </Modal>
+    </div>
+  );
+}
+
+export function MethodologyModule({
+  methodologies,
+  projects,
+  onSave,
+  onDelete,
+}: {
+  methodologies: MethodologyPlan[];
+  projects: Project[];
+  onSave: (data: Partial<MethodologyPlan>, id?: string) => Promise<void>;
+  onDelete: (id: string) => Promise<void>;
+}) {
+  const [modalOpen, setModalOpen] = useState(false);
+  const [editing, setEditing] = useState<MethodologyPlan | null>(null);
+  const [title, setTitle] = useState('');
+  const [approach, setApproach] = useState<MethodologyPlan['approach']>('mixed');
+  const [design, setDesign] = useState('');
+  const [sampling, setSampling] = useState('');
+  const [controls, setControls] = useState('');
+  const [ethicsNotes, setEthicsNotes] = useState('');
+  const [proceduresText, setProceduresText] = useState('');
+  const [variablesText, setVariablesText] = useState('');
+  const [projectId, setProjectId] = useState('');
+
+  const openNew = () => {
+    setEditing(null);
+    setTitle('');
+    setApproach('mixed');
+    setDesign('');
+    setSampling('');
+    setControls('');
+    setEthicsNotes('');
+    setProceduresText('');
+    setVariablesText('');
+    setProjectId(projects[0]?.id || '');
+    setModalOpen(true);
+  };
+
+  const openEdit = (m: MethodologyPlan) => {
+    setEditing(m);
+    setTitle(m.title);
+    setApproach(m.approach);
+    setDesign(m.design);
+    setSampling(m.sampling);
+    setControls(m.controls);
+    setEthicsNotes(m.ethicsNotes);
+    setProceduresText(m.procedures.join('\n'));
+    setVariablesText(m.variables.map((v) => `${v.name} | ${v.role} | ${v.measurement}`).join('\n'));
+    setProjectId(m.projectId);
+    setModalOpen(true);
+  };
+
+  const submit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!title.trim()) return;
+    const variables: MethodologyVariable[] = variablesText
+      .split('\n')
+      .map((line) => line.trim())
+      .filter(Boolean)
