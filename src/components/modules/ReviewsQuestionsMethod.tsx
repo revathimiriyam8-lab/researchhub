@@ -151,3 +151,79 @@ export function LiteratureReviewModule({
                   </Button>
                   <button
                     type="button"
+                    onClick={() => openEdit(sec)}
+                    aria-label="Edit section"
+                    className="p-2 rounded-lg text-[var(--text-secondary)] hover:bg-[var(--surface-primary-hover)] cursor-pointer"
+                  >
+                    <PencilSimple size={16} weight="regular" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => onDelete(sec.id)}
+                    aria-label="Delete section"
+                    className="p-2 rounded-lg text-[var(--text-secondary)] hover:bg-[var(--surface-error-subtle)] hover:text-[var(--text-error)] cursor-pointer"
+                  >
+                    <Trash size={16} weight="regular" />
+                  </button>
+                </div>
+              </div>
+
+              {sec.synthesis ? (
+                <p className="body-3 text-[var(--text-secondary)]">{sec.synthesis}</p>
+              ) : null}
+
+              {addingToId === sec.id ? (
+                <div className="p-4 rounded-lg bg-[var(--surface-secondary)] border border-[var(--border-subtle)] space-y-3 no-print">
+                  <Select value={compPaperId} onChange={(e) => setCompPaperId(e.target.value)}>
+                    <option value="">Select paper from library</option>
+                    {papers.map((p) => (
+                      <option key={p.id} value={p.id}>{p.title}</option>
+                    ))}
+                  </Select>
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                    <Input value={compSummary} onChange={(e) => setCompSummary(e.target.value)} placeholder="Summary" />
+                    <Input value={compMethod} onChange={(e) => setCompMethod(e.target.value)} placeholder="Methodology" />
+                    <Input value={compFindings} onChange={(e) => setCompFindings(e.target.value)} placeholder="Key findings" />
+                    <Input value={compLimit} onChange={(e) => setCompLimit(e.target.value)} placeholder="Limitations" />
+                  </div>
+                  <div className="flex justify-end gap-2">
+                    <Button variant="secondary" size="xsm" onClick={() => setAddingToId(null)}>Cancel</Button>
+                    <Button variant="primary" size="xsm" onClick={() => addComparison(sec)}>Save row</Button>
+                  </div>
+                </div>
+              ) : null}
+
+              {sec.entries.length > 0 ? (
+                <div className="overflow-x-auto">
+                  <table className="w-full text-left border-collapse">
+                    <thead>
+                      <tr className="border-b border-[var(--border-primary)] caption-3 text-[var(--text-tertiary)]">
+                        <th className="py-2 pr-4">Source</th>
+                        <th className="py-2 pr-4">Methodology</th>
+                        <th className="py-2 pr-4">Key findings</th>
+                        <th className="py-2">Limitations</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-[var(--border-subtle)] body-6 text-[var(--text-primary)]">
+                      {sec.entries.map((entry, idx) => (
+                        <tr key={idx}>
+                          <td className="py-3 pr-4 align-top font-medium">{paperTitle(entry.paperId)}</td>
+                          <td className="py-3 pr-4 align-top text-[var(--text-secondary)]">{entry.methodology}</td>
+                          <td className="py-3 pr-4 align-top">{entry.keyFindings || entry.summary}</td>
+                          <td className="py-3 align-top text-[var(--text-secondary)]">{entry.limitations}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              ) : null}
+            </Surface>
+          ))}
+        </div>
+      )}
+
+      <Modal open={modalOpen} title={editing ? 'Edit review section' : 'New theme section'} onClose={() => setModalOpen(false)}>
+        <form onSubmit={submitSection} className="space-y-4">
+          <div>
+            <FieldLabel htmlFor="rev-title" required>Section title</FieldLabel>
+            <Input id="rev-title" value={title} onChange={(e) => setTitle(e.target.value)} />
