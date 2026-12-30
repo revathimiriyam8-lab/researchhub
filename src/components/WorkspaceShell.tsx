@@ -219,3 +219,76 @@ export function WorkspaceShell({
     await apiRequest('/api/settings/preferences', {
       method: 'PUT',
       body: JSON.stringify({
+        citationStyle: prefs.citationStyle || workspace.settings.citationStyle,
+        theme: prefs.theme || workspace.settings.theme,
+        compactTables: prefs.compactTables ?? workspace.settings.compactTables,
+        autoBackupOnExport: prefs.autoBackupOnExport ?? workspace.settings.autoBackupOnExport,
+        defaultProjectId: prefs.defaultProjectId ?? workspace.settings.defaultProjectId,
+      }),
+    });
+    await refreshWorkspace();
+  };
+
+  const currentLabel =
+    NAV_GROUPS.flatMap((g) => g.items).find((i) => i.key === activeModule)?.label || 'Dashboard';
+
+  const navContent = (
+    <div className="flex flex-col h-full">
+      <div className="px-5 py-5 flex items-center justify-between gap-2 border-b border-[var(--border-subtle)]">
+        <button
+          type="button"
+          onClick={() => {
+            setActiveModule('dashboard');
+            setSidebarOpen(false);
+          }}
+          className="inline-flex items-center gap-2 title-3 text-[var(--text-primary)] cursor-pointer whitespace-nowrap shrink-0"
+        >
+          <BrandMark size={24} />
+          <span>ResearchHub</span>
+        </button>
+        <button
+          type="button"
+          onClick={() => setSidebarOpen(false)}
+          aria-label="Close navigation"
+          className="lg:hidden p-1.5 rounded-lg text-[var(--text-secondary)] hover:bg-[var(--surface-primary-hover)] cursor-pointer"
+        >
+          <X size={18} weight="regular" />
+        </button>
+      </div>
+
+      <nav className="flex-1 overflow-y-auto px-3 py-4 space-y-5" aria-label="Workspace modules">
+        {NAV_GROUPS.map((group) => (
+          <div key={group.label}>
+            <p className="px-2 mb-1.5 caption-5 text-[var(--text-tertiary)]">{group.label}</p>
+            <div className="space-y-0.5">
+              {group.items.map((item) => {
+                const Icon = item.icon;
+                const active = activeModule === item.key;
+                return (
+                  <button
+                    key={item.key}
+                    type="button"
+                    aria-current={active ? 'page' : undefined}
+                    onClick={() => {
+                      setActiveModule(item.key);
+                      setSidebarOpen(false);
+                    }}
+                    className={`w-full flex items-center gap-2.5 px-2.5 py-2 rounded-lg body-5 motion-surface cursor-pointer text-left ${
+                      active
+                        ? 'bg-[var(--surface-primary-selected)] text-[var(--text-brand)]'
+                        : 'text-[var(--text-secondary)] hover:bg-[var(--surface-primary-hover)] hover:text-[var(--text-primary)]'
+                    }`}
+                  >
+                    <Icon size={17} weight="regular" />
+                    <span className="truncate">{item.label}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        ))}
+      </nav>
+
+      <div className="p-4 border-t border-[var(--border-subtle)] space-y-2">
+        <div className="px-1">
+          <p className="title-5 text-[var(--text-primary)] truncate">{workspace.user.name}</p>
