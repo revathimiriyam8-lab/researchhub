@@ -135,3 +135,72 @@ export function DashboardModule({
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         <Surface className="lg:col-span-7 p-6">
           <div className="flex items-center justify-between gap-4 mb-4">
+            <h2 className="heading-6 text-[var(--text-primary)]">Projects and upcoming tasks</h2>
+            <button
+              type="button"
+              onClick={() => onNavigate('tasks')}
+              className="caption-3 text-[var(--text-brand)] inline-flex items-center gap-1 hover:underline cursor-pointer"
+            >
+              <span>All tasks</span>
+              <ArrowRight size={14} weight="regular" />
+            </button>
+          </div>
+          {workspace.projects.length === 0 && pendingTasks.length === 0 ? (
+            <p className="body-6 text-[var(--text-secondary)] py-4">
+              No active projects or tasks recorded yet.
+            </p>
+          ) : (
+            <div className="divide-y divide-[var(--border-subtle)]">
+              {workspace.projects.slice(0, 4).map((p) => (
+                <div key={p.id} className="py-3 flex items-start justify-between gap-4">
+                  <div className="min-w-0">
+                    <p className="title-4 text-[var(--text-primary)] truncate">{p.title}</p>
+                    <MetaRow items={[p.topic || 'General', p.status, p.deadline ? `Due ${p.deadline}` : 'No deadline']} />
+                  </div>
+                  <Button variant="tertiary" size="xsm" onClick={() => onNavigate('projects')}>
+                    Open
+                  </Button>
+                </div>
+              ))}
+              {pendingTasks.slice(0, 4).map((t) => (
+                <div key={t.id} className="py-3 flex items-start justify-between gap-4">
+                  <div className="min-w-0">
+                    <p className="body-5 text-[var(--text-primary)] truncate">{t.title}</p>
+                    <MetaRow items={[t.milestone ? 'Milestone' : 'Task', t.priority, t.dueDate || 'Unscheduled']} />
+                  </div>
+                  <span className="caption-4 text-[var(--text-tertiary)] shrink-0">{t.status.replace('_', ' ')}</span>
+                </div>
+              ))}
+            </div>
+          )}
+        </Surface>
+
+        <Surface className="lg:col-span-5 p-6">
+          <div className="flex items-center justify-between gap-4 mb-4">
+            <h2 className="heading-6 text-[var(--text-primary)]">Recent notes</h2>
+            <button
+              type="button"
+              onClick={() => onNavigate('notes')}
+              className="caption-3 text-[var(--text-brand)] inline-flex items-center gap-1 hover:underline cursor-pointer"
+            >
+              <span>All notes</span>
+              <ArrowRight size={14} weight="regular" />
+            </button>
+          </div>
+          {recentNotes.length === 0 ? (
+            <p className="body-6 text-[var(--text-secondary)] py-4">
+              Your research notes will appear here once saved.
+            </p>
+          ) : (
+            <div className="divide-y divide-[var(--border-subtle)]">
+              {recentNotes.map((n) => (
+                <div key={n.id} className="py-3">
+                  <p className="title-4 text-[var(--text-primary)] truncate">{n.title}</p>
+                  <p className="caption-2 text-[var(--text-secondary)] line-clamp-2 mt-1">
+                    {n.content}
+                  </p>
+                  <MetaRow items={[n.folder || 'General', n.tags.slice(0, 2).join(', ')]} className="mt-1" />
+                </div>
+              ))}
+            </div>
+          )}
