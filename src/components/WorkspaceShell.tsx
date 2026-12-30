@@ -292,3 +292,77 @@ export function WorkspaceShell({
       <div className="p-4 border-t border-[var(--border-subtle)] space-y-2">
         <div className="px-1">
           <p className="title-5 text-[var(--text-primary)] truncate">{workspace.user.name}</p>
+          <p className="caption-5 text-[var(--text-tertiary)] truncate">{workspace.user.email}</p>
+        </div>
+        <div className="flex items-center gap-2">
+          <Button variant="secondary" size="xsm" className="flex-1" onClick={onToggleTheme}>
+            {theme === 'dark' ? <Sun size={14} weight="regular" /> : <Moon size={14} weight="regular" />}
+            <span>{theme === 'dark' ? 'Light' : 'Dark'}</span>
+          </Button>
+          <Button variant="tertiary" size="xsm" onClick={onLogout}>
+            <SignOut size={14} weight="regular" />
+            <span>Sign out</span>
+          </Button>
+        </div>
+      </div>
+    </div>
+  );
+
+  return (
+    <div className="min-h-screen bg-[var(--surface-canvas)] text-[var(--text-primary)] flex">
+      {/* Desktop sidebar */}
+      <aside className="hidden lg:flex lg:flex-col lg:w-64 lg:fixed lg:inset-y-0 lg:left-0 bg-[var(--surface-primary)] border-r border-[var(--border-primary)] no-print">
+        {navContent}
+      </aside>
+
+      {/* Mobile sidebar drawer */}
+      {sidebarOpen ? (
+        <div className="fixed inset-0 z-50 lg:hidden flex no-print">
+          <div className="w-72 max-w-[85vw] bg-[var(--surface-primary)] border-r border-[var(--border-primary)] h-full">
+            {navContent}
+          </div>
+          <button
+            type="button"
+            aria-label="Close overlay"
+            className="flex-1 bg-black/40 cursor-pointer"
+            onClick={() => setSidebarOpen(false)}
+          />
+        </div>
+      ) : null}
+
+      <div className="flex-1 lg:pl-64 flex flex-col min-w-0">
+        {/* Top bar */}
+        <header className="sticky top-0 z-30 h-14 px-4 md:px-8 flex items-center justify-between gap-4 bg-[var(--surface-nav)] backdrop-blur-md border-b border-[var(--border-primary)] no-print">
+          <div className="flex items-center gap-3 min-w-0">
+            <button
+              type="button"
+              onClick={() => setSidebarOpen(true)}
+              aria-label="Open navigation"
+              className="lg:hidden p-2 rounded-lg text-[var(--text-primary)] hover:bg-[var(--surface-primary-hover)] cursor-pointer"
+            >
+              <List size={20} weight="regular" />
+            </button>
+            <span className="title-4 text-[var(--text-primary)] truncate">
+              ResearchHub / {currentLabel}
+            </span>
+          </div>
+
+          <div className="flex items-center gap-2 shrink-0">
+            <Button variant="secondary" size="sm" onClick={() => setSearchOpen(true)}>
+              <MagnifyingGlass size={15} weight="regular" />
+              <span className="hidden sm:inline">Search archive</span>
+            </Button>
+          </div>
+        </header>
+
+        <main className="flex-1 w-full max-w-6xl mx-auto px-4 md:px-8 py-8 min-w-0">
+          {toastError ? (
+            <div className="mb-6 no-print">
+              <NoticeBanner tone="error" message={toastError} onDismiss={() => setToastError('')} />
+            </div>
+          ) : null}
+
+          {activeModule === 'dashboard' ? (
+            <DashboardModule
+              workspace={workspace}
+              onNavigate={setActiveModule}
