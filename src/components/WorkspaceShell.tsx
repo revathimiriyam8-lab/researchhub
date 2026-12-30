@@ -366,3 +366,76 @@ export function WorkspaceShell({
             <DashboardModule
               workspace={workspace}
               onNavigate={setActiveModule}
+              onLoadTemplates={handleLoadTemplates}
+              loadingTemplates={loadingTemplates}
+            />
+          ) : activeModule === 'projects' ? (
+            <ProjectsModule
+              projects={workspace.projects}
+              onSave={(data, id) => crudSave('projects', data, id)}
+              onDelete={(id) => crudDelete('projects', id)}
+            />
+          ) : activeModule === 'library' ? (
+            <LibraryModule
+              papers={workspace.papers}
+              projects={workspace.projects}
+              onSave={(data, id) => crudSave('papers', data, id)}
+              onDelete={(id) => crudDelete('papers', id)}
+              onAddToReading={handleAddToReading}
+            />
+          ) : activeModule === 'references' ? (
+            <ReferencesModule
+              references={workspace.references}
+              projects={workspace.projects}
+              defaultStyle={workspace.settings.citationStyle}
+              onSave={(data, id) => crudSave('references', data, id)}
+              onDelete={(id) => crudDelete('references', id)}
+              onRefreshWorkspace={refreshWorkspace}
+            />
+          ) : activeModule === 'reading' ? (
+            <ReadingModule
+              readingItems={workspace.readingItems}
+              papers={workspace.papers}
+              projects={workspace.projects}
+              onSave={(data, id) => crudSave('reading', data, id)}
+              onDelete={(id) => crudDelete('reading', id)}
+            />
+          ) : activeModule === 'notes' ? (
+            <NotesModule
+              notes={workspace.notes}
+              papers={workspace.papers}
+              projects={workspace.projects}
+              onSave={(data, id) => crudSave('notes', data, id)}
+              onDelete={(id) => crudDelete('notes', id)}
+            />
+          ) : activeModule === 'reviews' ? (
+            <LiteratureReviewModule
+              reviews={workspace.reviews}
+              papers={workspace.papers}
+              projects={workspace.projects}
+              onSave={(data, id) => crudSave('reviews', data, id)}
+              onDelete={(id) => crudDelete('reviews', id)}
+            />
+          ) : activeModule === 'questions' ? (
+            <QuestionsModule
+              questions={workspace.questions}
+              projects={workspace.projects}
+              onSave={(data, id) => crudSave('questions', data, id)}
+              onDelete={(id) => crudDelete('questions', id)}
+            />
+          ) : activeModule === 'methodology' ? (
+            <MethodologyModule
+              methodologies={workspace.methodologies}
+              projects={workspace.projects}
+              onSave={(data, id) => crudSave('methodologies', data, id)}
+              onDelete={(id) => crudDelete('methodologies', id)}
+            />
+          ) : activeModule === 'experiments' ? (
+            <ExperimentsModule
+              experiments={workspace.experiments}
+              projects={workspace.projects}
+              methodologies={workspace.methodologies}
+              onSave={(data, id) => crudSave('experiments', data, id)}
+              onDelete={(id) => crudDelete('experiments', id)}
+              onRefreshWorkspace={refreshWorkspace}
+            />
