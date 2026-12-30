@@ -261,3 +261,90 @@ export function SettingsModule({
   const [notice, setNotice] = useState('');
   const [errorMsg, setErrorMsg] = useState('');
 
+  const saveProfile = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setErrorMsg('');
+    try {
+      await onUpdateProfile({ name, institution, discipline, bio });
+      setNotice('Researcher profile updated.');
+    } catch (err) {
+      setErrorMsg(err instanceof Error ? err.message : 'Unable to save profile.');
+    }
+  };
+
+  const savePrefs = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setErrorMsg('');
+    try {
+      await onUpdatePreferences({ citationStyle, theme, autoBackupOnExport: autoBackup });
+      setNotice('Workspace preferences saved.');
+    } catch (err) {
+      setErrorMsg(err instanceof Error ? err.message : 'Unable to save preferences.');
+    }
+  };
+
+  const changePassword = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setErrorMsg('');
+    if (newPassword.length < 8) {
+      setErrorMsg('New password must contain at least 8 characters.');
+      return;
+    }
+    try {
+      await apiRequest('/api/settings/password', {
+        method: 'PUT',
+        body: JSON.stringify({ currentPassword, newPassword }),
+      });
+      setCurrentPassword('');
+      setNewPassword('');
+      setNotice('Account password updated securely.');
+    } catch (err) {
+      setErrorMsg(err instanceof Error ? err.message : 'Password update failed.');
+    }
+  };
+
+  return (
+    <div className="space-y-6">
+      <div>
+        <h1 className="heading-4 text-[var(--text-primary)]">Settings</h1>
+        <p className="body-6 text-[var(--text-secondary)] mt-1">
+          Manage your profile, default citation style, theme, password, and JSON snapshots.
+        </p>
+      </div>
+
+      {notice ? <NoticeBanner tone="success" message={notice} onDismiss={() => setNotice('')} /> : null}
+      {errorMsg ? <NoticeBanner tone="error" message={errorMsg} onDismiss={() => setErrorMsg('')} /> : null}
+
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <Surface className="p-6">
+          <h2 className="heading-6 text-[var(--text-primary)] mb-4">Researcher profile</h2>
+          <form onSubmit={saveProfile} className="space-y-4">
+            <div>
+              <FieldLabel htmlFor="set-name" required>Full name</FieldLabel>
+              <Input id="set-name" value={name} onChange={(e) => setName(e.target.value)} />
+            </div>
+            <div>
+              <FieldLabel htmlFor="set-email">Email</FieldLabel>
+              <Input id="set-email" value={user.email} disabled />
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <FieldLabel htmlFor="set-inst">Institution</FieldLabel>
+                <Input id="set-inst" value={institution} onChange={(e) => setInstitution(e.target.value)} />
+              </div>
+              <div>
+                <FieldLabel htmlFor="set-disc">Discipline</FieldLabel>
+                <Input id="set-disc" value={discipline} onChange={(e) => setDiscipline(e.target.value)} />
+              </div>
+            </div>
+            <div>
+              <FieldLabel htmlFor="set-bio">Short bio</FieldLabel>
+              <TextArea id="set-bio" rows={3} value={bio} onChange={(e) => setBio(e.target.value)} />
+            </div>
+            <Button type="submit" variant="primary" size="sm">Save profile</Button>
+          </form>
+        </Surface>
+
+        <div className="space-y-6">
+          <Surface className="p-6">
+            <h2 className="heading-6 text-[var(--text-primary)] mb-4">Preferences</h2>
