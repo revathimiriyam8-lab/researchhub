@@ -1,0 +1,57 @@
+import React, { useEffect, useState } from 'react';
+import { apiRequest, setMemoryToken } from './lib/api';
+import type { ThemeMode, WorkspacePayload } from './types/research';
+import { AuthView } from './components/AuthViews';
+import { LandingPage } from './components/LandingPage';
+import { WorkspaceShell } from './components/WorkspaceShell';
+import { BrandMark, Button, Modal, WorkspaceSkeleton } from './components/ui';
+
+type ViewState = 'landing' | 'login' | 'register' | 'workspace' | 'not_found';
+
+export default function App() {
+  const [view, setView] = useState<ViewState>('landing');
+  const [booting, setBooting] = useState(true);
+  const [workspace, setWorkspace] = useState<WorkspacePayload | null>(null);
+  const [theme, setTheme] = useState<ThemeMode>('light');
+  const [legalDoc, setLegalDoc] = useState<'privacy' | 'terms' | null>(null);
+
+  useEffect(() => {
+    const root = document.documentElement;
+    if (theme === 'dark') root.classList.add('dark');
+    else root.classList.remove('dark');
+  }, [theme]);
+
+  useEffect(() => {
+    let active = true;
+    const bootstrap = async () => {
+      try {
+        const res = await apiRequest<{
+          authenticated: boolean;
+          workspace?: WorkspacePayload;
+        }>('/api/auth/me');
+        if (!active) return;
+        if (res.authenticated && res.workspace) {
+          setWorkspace(res.workspace);
+          setTheme(res.workspace.settings.theme || 'light');
+          setView('workspace');
+        }
+      } catch {
+        // remain on landing
+      } finally {
+        if (active) setBooting(false);
+      }
+    };
+    bootstrap();
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const handleToggleTheme = async () => {
+    const next: ThemeMode = theme === 'dark' ? 'light' : 'dark';
+    setTheme(next);
+    if (workspace) {
+      const updated = {
+        ...workspace,
+        settings: { ...workspace.settings, theme: next },
+      };
