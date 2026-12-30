@@ -174,3 +174,91 @@ export function DataWorkspaceModule({
                 </div>
 
                 <div className="overflow-x-auto">
+                  <table className="w-full text-left border-collapse font-mono-data text-xs">
+                    <thead>
+                      <tr className="border-b border-[var(--border-primary)] text-[var(--text-tertiary)]">
+                        <th className="py-2 pr-4 font-sans">Column</th>
+                        <th className="py-2 pr-4 font-sans">Type</th>
+                        <th className="py-2 pr-4 text-right">Unique</th>
+                        <th className="py-2 pr-4 text-right">Missing</th>
+                        <th className="py-2 pr-4 text-right">Mean</th>
+                        <th className="py-2 pr-4 text-right">Median</th>
+                        <th className="py-2 pr-4 text-right">Min</th>
+                        <th className="py-2 pr-4 text-right">Max</th>
+                        <th className="py-2 text-right">Std Dev</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-[var(--border-subtle)] text-[var(--text-primary)]">
+                      {active.stats.map((st) => (
+                        <tr key={st.name}>
+                          <td className="py-2.5 pr-4 font-sans font-medium">{st.name}</td>
+                          <td className="py-2.5 pr-4 font-sans text-[var(--text-secondary)]">{st.type}</td>
+                          <td className="py-2.5 pr-4 text-right">{st.unique}</td>
+                          <td className="py-2.5 pr-4 text-right">{st.missing}</td>
+                          <td className="py-2.5 pr-4 text-right">{st.mean ?? '—'}</td>
+                          <td className="py-2.5 pr-4 text-right">{st.median ?? '—'}</td>
+                          <td className="py-2.5 pr-4 text-right">{st.min ?? '—'}</td>
+                          <td className="py-2.5 pr-4 text-right">{st.max ?? '—'}</td>
+                          <td className="py-2.5 text-right">{st.stdDev ?? '—'}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </Surface>
+
+              {numericCols.length > 0 ? (
+                <Surface className="p-6 space-y-4">
+                  <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                    <h3 className="heading-6 text-[var(--text-primary)]">Local chart explorer</h3>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <Select value={chartType} onChange={(e) => setChartType(e.target.value as 'bar' | 'line' | 'scatter')} className="w-32">
+                        <option value="bar">Bar chart</option>
+                        <option value="line">Line chart</option>
+                        <option value="scatter">Scatter plot</option>
+                      </Select>
+                      <Select value={effectiveX} onChange={(e) => setXCol(e.target.value)} className="w-40">
+                        {active.columns.map((c) => <option key={c} value={c}>X: {c}</option>)}
+                      </Select>
+                      <Select value={effectiveY} onChange={(e) => setYCol(e.target.value)} className="w-40">
+                        {numericCols.map((c) => <option key={c} value={c}>Y: {c}</option>)}
+                      </Select>
+                    </div>
+                  </div>
+                  <div className="h-72 w-full">
+                    <ResponsiveContainer width="100%" height="100%">
+                      {chartType === 'bar' ? (
+                        <BarChart data={active.previewRows.slice(0, 40)}>
+                          <CartesianGrid strokeDasharray="3 3" stroke="var(--border-subtle)" />
+                          <XAxis dataKey={effectiveX} tick={{ fill: 'var(--text-tertiary)', fontSize: 12 }} />
+                          <YAxis tick={{ fill: 'var(--text-tertiary)', fontSize: 12 }} />
+                          <Tooltip />
+                          <Bar dataKey={effectiveY} fill="#49384F" radius={[4, 4, 0, 0]} />
+                        </BarChart>
+                      ) : chartType === 'line' ? (
+                        <LineChart data={active.previewRows.slice(0, 60)}>
+                          <CartesianGrid strokeDasharray="3 3" stroke="var(--border-subtle)" />
+                          <XAxis dataKey={effectiveX} tick={{ fill: 'var(--text-tertiary)', fontSize: 12 }} />
+                          <YAxis tick={{ fill: 'var(--text-tertiary)', fontSize: 12 }} />
+                          <Tooltip />
+                          <Line type="monotone" dataKey={effectiveY} stroke="#B78A50" strokeWidth={2} dot={{ fill: '#49384F' }} />
+                        </LineChart>
+                      ) : (
+                        <ScatterChart>
+                          <CartesianGrid strokeDasharray="3 3" stroke="var(--border-subtle)" />
+                          <XAxis type="number" dataKey={effectiveX} name={effectiveX} tick={{ fill: 'var(--text-tertiary)', fontSize: 12 }} />
+                          <YAxis type="number" dataKey={effectiveY} name={effectiveY} tick={{ fill: 'var(--text-tertiary)', fontSize: 12 }} />
+                          <Tooltip />
+                          <Scatter data={active.previewRows.slice(0, 120)} fill="#49384F" />
+                        </ScatterChart>
+                      )}
+                    </ResponsiveContainer>
+                  </div>
+                </Surface>
+              ) : null}
+
+              <Surface className="p-6 space-y-3">
+                <h3 className="heading-6 text-[var(--text-primary)]">Data preview (first 12 rows)</h3>
+                <div className="overflow-x-auto">
+                  <table className="w-full text-left border-collapse font-mono-data text-xs">
+                    <thead>
