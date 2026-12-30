@@ -321,3 +321,84 @@ export function ReferencesModule({
   const [modalOpen, setModalOpen] = useState(false);
   const [importOpen, setImportOpen] = useState(false);
   const [editing, setEditing] = useState<ReferenceRecord | null>(null);
+  const [notice, setNotice] = useState('');
+  const [errorMsg, setErrorMsg] = useState('');
+
+  // Manual form
+  const [entryType, setEntryType] = useState<ReferenceRecord['entryType']>('article');
+  const [citeKey, setCiteKey] = useState('');
+  const [title, setTitle] = useState('');
+  const [authorsText, setAuthorsText] = useState('');
+  const [year, setYear] = useState('');
+  const [venue, setVenue] = useState('');
+  const [volume, setVolume] = useState('');
+  const [issue, setIssue] = useState('');
+  const [pages, setPages] = useState('');
+  const [publisher, setPublisher] = useState('');
+  const [doi, setDoi] = useState('');
+  const [url, setUrl] = useState('');
+  const [projectId, setProjectId] = useState('');
+  const [notes, setNotes] = useState('');
+
+  // Import state
+  const [importFormat, setImportFormat] = useState<'bibtex' | 'ris'>('bibtex');
+  const [importText, setImportText] = useState('');
+  const [alsoLibrary, setAlsoLibrary] = useState(true);
+  const [importing, setImporting] = useState(false);
+
+  const duplicates = useMemo(() => detectDuplicateReferences(references), [references]);
+
+  const filtered = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    return references.filter((r) => {
+      if (!q) return true;
+      return `${r.title} ${r.authors.join(' ')} ${r.citeKey} ${r.doi} ${r.venue}`
+        .toLowerCase()
+        .includes(q);
+    });
+  }, [references, search]);
+
+  const openNew = () => {
+    setEditing(null);
+    setEntryType('article');
+    setCiteKey('');
+    setTitle('');
+    setAuthorsText('');
+    setYear('');
+    setVenue('');
+    setVolume('');
+    setIssue('');
+    setPages('');
+    setPublisher('');
+    setDoi('');
+    setUrl('');
+    setProjectId(projects[0]?.id || '');
+    setNotes('');
+    setErrorMsg('');
+    setModalOpen(true);
+  };
+
+  const openEdit = (r: ReferenceRecord) => {
+    setEditing(r);
+    setEntryType(r.entryType);
+    setCiteKey(r.citeKey);
+    setTitle(r.title);
+    setAuthorsText(r.authors.join('; '));
+    setYear(r.year);
+    setVenue(r.venue);
+    setVolume(r.volume);
+    setIssue(r.issue);
+    setPages(r.pages);
+    setPublisher(r.publisher);
+    setDoi(r.doi);
+    setUrl(r.url);
+    setProjectId(r.projectId);
+    setNotes(r.notes);
+    setErrorMsg('');
+    setModalOpen(true);
+  };
+
+  const submitManual = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!title.trim()) {
+      setErrorMsg('Enter a reference title.');
