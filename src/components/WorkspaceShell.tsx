@@ -72,3 +72,76 @@ const NAV_GROUPS: NavGroup[] = [
     label: 'Investigation',
     items: [
       { key: 'questions', label: 'Questions', icon: Question },
+      { key: 'methodology', label: 'Methodology', icon: Compass },
+      { key: 'experiments', label: 'Experiments', icon: Flask },
+      { key: 'tasks', label: 'Tasks', icon: CalendarCheck },
+      { key: 'data', label: 'Data workspace', icon: ChartBar },
+    ],
+  },
+  {
+    label: 'Output',
+    items: [
+      { key: 'writing', label: 'Writing', icon: PenNib },
+      { key: 'exports', label: 'Exports', icon: DownloadSimple },
+      { key: 'settings', label: 'Settings', icon: GearSix },
+    ],
+  },
+];
+
+interface WorkspaceShellProps {
+  workspace: WorkspacePayload;
+  theme: ThemeMode;
+  onToggleTheme: () => void;
+  onUpdateWorkspace: (next: WorkspacePayload) => void;
+  onLogout: () => Promise<void>;
+}
+
+export function WorkspaceShell({
+  workspace,
+  theme,
+  onToggleTheme,
+  onUpdateWorkspace,
+  onLogout,
+}: WorkspaceShellProps) {
+  const [activeModule, setActiveModule] = useState<ModuleKey>('dashboard');
+  const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [loadingTemplates, setLoadingTemplates] = useState(false);
+  const [toastError, setToastError] = useState('');
+
+  // Global full-text search
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [searchQuery, setSearchQuery] = useState('');
+  const [searchResults, setSearchResults] = useState<SearchHit[]>([]);
+  const [searching, setSearching] = useState(false);
+
+  const refreshWorkspace = async () => {
+    const next = await apiRequest<WorkspacePayload>('/api/workspace');
+    onUpdateWorkspace(next);
+  };
+
+  useEffect(() => {
+    const trimmed = searchQuery.trim();
+    if (!searchOpen || !trimmed) {
+      setSearchResults([]);
+      return;
+    }
+    const timer = window.setTimeout(async () => {
+      setSearching(true);
+      try {
+        const res = await apiRequest<{ results: SearchHit[] }>(
+          `/api/search?q=${encodeURIComponent(trimmed)}`
+        );
+        setSearchResults(res.results);
+      } catch {
+        setSearchResults([]);
+      } finally {
+        setSearching(false);
+      }
+    }, 200);
+    return () => window.clearTimeout(timer);
+  }, [searchQuery, searchOpen]);
+
+  const crudSave = async <T,>(slug: string, data: Partial<T>, id?: string) => {
+    setToastError('');
+    try {
+      if (id) {
