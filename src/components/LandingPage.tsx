@@ -463,3 +463,80 @@ export function LandingPage({
         <RevealSection id="modules" className="max-w-6xl mx-auto px-6 py-20">
           <h2 className="heading-3 text-[var(--text-primary)]">
             Fifteen connected modules
+          </h2>
+          <div className="mt-10 space-y-12">
+            {MODULE_GROUPS.map((group) => (
+              <div key={group.number}>
+                <h3 className="title-2 text-[var(--text-primary)] mb-6">
+                  {group.number}. {group.title}
+                </h3>
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                  {group.items.map((item) => {
+                    const Icon = item.icon;
+                    return (
+                      <Surface key={item.name} className="p-6 flex flex-col gap-3">
+                        <Icon size={22} weight="regular" className="text-[var(--text-brand)]" />
+                        <h4 className="title-3 text-[var(--text-primary)]">{item.name}</h4>
+                        <p className="body-6 text-[var(--text-secondary)]">{item.desc}</p>
+                      </Surface>
+                    );
+                  })}
+                </div>
+              </div>
+            ))}
+          </div>
+        </RevealSection>
+
+        {/* Honest Design Commitments (replaces fabricated testimonials) */}
+        <RevealSection className="max-w-6xl mx-auto px-6 py-20">
+          <Surface className="p-8 md:p-12">
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
+              <div className="lg:col-span-5">
+                <h2 className="heading-4 text-[var(--text-primary)]">
+                  Integrity guarantees you can inspect
+                </h2>
+                <p className="body-6 text-[var(--text-secondary)] mt-3">
+                  Rather than inventing quotes or citation counts, here are the verifiable rules this workspace follows.
+                </p>
+              </div>
+              <div className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-6">
+                <div>
+                  <h3 className="title-3 text-[var(--text-primary)]">No fabricated citations</h3>
+                  <p className="body-6 text-[var(--text-secondary)] mt-1">
+                    New workspaces start empty. Optional starter templates are clearly marked as placeholders.
+                  </p>
+                </div>
+                <div>
+                  <h3 className="title-3 text-[var(--text-primary)]">No hidden outbound calls</h3>
+                  <p className="body-6 text-[var(--text-secondary)] mt-1">
+                    Parsing, search, duplicate checks, statistics, and charts execute locally.
+                  </p>
+                </div>
+                <div>
+                  <h3 className="title-3 text-[var(--text-primary)]">Safe local uploads</h3>
+                  <p className="body-6 text-[var(--text-secondary)] mt-1">
+                    Files pass type validation, size limits, filename sanitization, and directory boundary checks.
+                  </p>
+                </div>
+                <div>
+                  <h3 className="title-3 text-[var(--text-primary)]">Readable data format</h3>
+                  <p className="body-6 text-[var(--text-secondary)] mt-1">
+                    All collections persist as plain indented JSON with atomic writes and snapshot backups.
+                  </p>
+                </div>
+              </div>
+            </div>
+          </Surface>
+        </RevealSection>
+
+        {/* FAQ */}
+        <RevealSection id="faq" className="max-w-4xl mx-auto px-6 py-20">
+          <h2 className="heading-3 text-[var(--text-primary)]">Frequently asked questions</h2>
+          <div className="mt-8 border-t border-[var(--border-primary)] divide-y divide-[var(--border-primary)]">
+            {FAQS.map((item, idx) => {
+              const isOpen = openFaq === idx;
+              return (
+                <div key={item.q}>
+                  <button
+                    type="button"
+                    aria-expanded={isOpen}
