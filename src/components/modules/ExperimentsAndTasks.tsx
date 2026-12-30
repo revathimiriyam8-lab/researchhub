@@ -253,3 +253,88 @@ export function ExperimentsModule({
                 <option value="planned">Planned</option>
                 <option value="running">Running</option>
                 <option value="completed">Completed</option>
+                <option value="inconclusive">Inconclusive</option>
+              </Select>
+            </div>
+            <div>
+              <FieldLabel htmlFor="exp-meth">Linked methodology</FieldLabel>
+              <Select id="exp-meth" value={methodologyId} onChange={(e) => setMethodologyId(e.target.value)}>
+                <option value="">None</option>
+                {methodologies.map((m) => (
+                  <option key={m.id} value={m.id}>{m.title}</option>
+                ))}
+              </Select>
+            </div>
+          </div>
+          <div>
+            <FieldLabel htmlFor="exp-proc">Procedure</FieldLabel>
+            <TextArea id="exp-proc" rows={3} value={procedure} onChange={(e) => setProcedure(e.target.value)} />
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <FieldLabel htmlFor="exp-obs">Observations</FieldLabel>
+              <TextArea id="exp-obs" rows={3} value={observations} onChange={(e) => setObservations(e.target.value)} />
+            </div>
+            <div>
+              <FieldLabel htmlFor="exp-res">Results</FieldLabel>
+              <TextArea id="exp-res" rows={3} value={results} onChange={(e) => setResults(e.target.value)} />
+            </div>
+          </div>
+          <div>
+            <FieldLabel htmlFor="exp-next">Next steps</FieldLabel>
+            <Input id="exp-next" value={nextSteps} onChange={(e) => setNextSteps(e.target.value)} />
+          </div>
+          <div className="flex justify-end gap-2">
+            <Button variant="secondary" size="sm" onClick={() => setModalOpen(false)}>Cancel</Button>
+            <Button type="submit" variant="primary" size="sm">Save log</Button>
+          </div>
+        </form>
+      </Modal>
+    </div>
+  );
+}
+
+export function TasksModule({
+  tasks,
+  projects,
+  onSave,
+  onDelete,
+}: {
+  tasks: ResearchTask[];
+  projects: Project[];
+  onSave: (data: Partial<ResearchTask>, id?: string) => Promise<void>;
+  onDelete: (id: string) => Promise<void>;
+}) {
+  const [filter, setFilter] = useState<'all' | TaskStatus>('all');
+  const [modalOpen, setModalOpen] = useState(false);
+  const [title, setTitle] = useState('');
+  const [description, setDescription] = useState('');
+  const [status, setStatus] = useState<TaskStatus>('todo');
+  const [priority, setPriority] = useState<TaskPriority>('medium');
+  const [startDate, setStartDate] = useState('');
+  const [dueDate, setDueDate] = useState('');
+  const [milestone, setMilestone] = useState(false);
+  const [dependencyIds, setDependencyIds] = useState<string[]>([]);
+  const [projectId, setProjectId] = useState('');
+
+  const filtered = useMemo(() => {
+    return tasks
+      .filter((t) => filter === 'all' || t.status === filter)
+      .sort((a, b) => (a.dueDate || '9999').localeCompare(b.dueDate || '9999'));
+  }, [tasks, filter]);
+
+  const submit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!title.trim()) return;
+    await onSave({
+      title: title.trim(),
+      description: description.trim(),
+      status,
+      priority,
+      startDate,
+      dueDate,
+      milestone,
+      dependencyIds,
+      projectId,
+      tags: [],
+    });
