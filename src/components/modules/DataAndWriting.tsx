@@ -262,3 +262,90 @@ export function DataWorkspaceModule({
                 <div className="overflow-x-auto">
                   <table className="w-full text-left border-collapse font-mono-data text-xs">
                     <thead>
+                      <tr className="border-b border-[var(--border-primary)] text-[var(--text-tertiary)]">
+                        {active.columns.map((c) => <th key={c} className="py-2 pr-4 font-sans">{c}</th>)}
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-[var(--border-subtle)] text-[var(--text-primary)]">
+                      {active.previewRows.slice(0, 12).map((row, idx) => (
+                        <tr key={idx}>
+                          {active.columns.map((c) => <td key={c} className="py-2 pr-4">{String(row[c] ?? '')}</td>)}
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </Surface>
+            </>
+          ) : null}
+        </div>
+      )}
+
+      <Modal open={uploadOpen} title="Upload CSV dataset" onClose={() => setUploadOpen(false)} wide>
+        <form onSubmit={handleUpload} className="space-y-4">
+          {errorMsg ? <NoticeBanner tone="error" message={errorMsg} /> : null}
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <FieldLabel htmlFor="ds-name" required>Dataset name</FieldLabel>
+              <Input id="ds-name" value={name} onChange={(e) => setName(e.target.value)} />
+            </div>
+            <div>
+              <FieldLabel htmlFor="ds-file">Select CSV file</FieldLabel>
+              <input
+                id="ds-file"
+                type="file"
+                accept=".csv,text/csv"
+                onChange={(e) => {
+                  const f = e.target.files?.[0];
+                  if (f) handleFilePick(f);
+                }}
+                className="block w-full body-6 text-[var(--text-secondary)] mt-1"
+              />
+            </div>
+          </div>
+          <div>
+            <FieldLabel htmlFor="ds-desc">Description</FieldLabel>
+            <Input id="ds-desc" value={description} onChange={(e) => setDescription(e.target.value)} />
+          </div>
+          <div>
+            <FieldLabel htmlFor="ds-csv">Or paste CSV rows directly</FieldLabel>
+            <TextArea id="ds-csv" rows={6} className="font-mono-data text-xs" value={csvContent} onChange={(e) => setCsvContent(e.target.value)} placeholder="trial,value_a,value_b&#10;1,12.4,19.1&#10;2,14.8,21.0" />
+          </div>
+          <div className="flex justify-end gap-2">
+            <Button variant="secondary" size="sm" onClick={() => setUploadOpen(false)}>Cancel</Button>
+            <Button type="submit" variant="primary" size="sm" disabled={uploading}>
+              {uploading ? 'Saving' : 'Upload and profile'}
+            </Button>
+          </div>
+        </form>
+      </Modal>
+    </div>
+  );
+}
+
+export function WritingWorkspaceModule({
+  sections,
+  projects,
+  references,
+  onSave,
+  onDelete,
+}: {
+  sections: WritingSection[];
+  projects: Project[];
+  references: ReferenceRecord[];
+  onSave: (data: Partial<WritingSection>, id?: string) => Promise<void>;
+  onDelete: (id: string) => Promise<void>;
+}) {
+  const ordered = useMemo(() => [...sections].sort((a, b) => a.order - b.order), [sections]);
+  const [selectedId, setSelectedId] = useState(ordered[0]?.id || '');
+  const [modalOpen, setModalOpen] = useState(false);
+  const [documentTitle, setDocumentTitle] = useState('Research Manuscript');
+  const [sectionTitle, setSectionTitle] = useState('');
+  const [outline, setOutline] = useState('');
+  const [targetWords, setTargetWords] = useState(500);
+
+  const active = ordered.find((s) => s.id === selectedId) || ordered[0] || null;
+  const wordCount = (text: string) => text.trim() ? text.trim().split(/\s+/).length : 0;
+  const totalWords = ordered.reduce((acc, s) => acc + wordCount(s.content), 0);
+  const totalTarget = ordered.reduce((acc, s) => acc + (s.targetWords || 0), 0);
+
