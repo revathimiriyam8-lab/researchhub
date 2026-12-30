@@ -402,3 +402,84 @@ export function ReferencesModule({
     e.preventDefault();
     if (!title.trim()) {
       setErrorMsg('Enter a reference title.');
+      return;
+    }
+    const authors = authorsText
+      .split(';')
+      .map((a) => a.trim())
+      .filter(Boolean);
+    await onSave(
+      {
+        entryType,
+        citeKey: citeKey.trim() || generateCiteKey(authors, year, title),
+        title: title.trim(),
+        authors,
+        year: year.trim(),
+        venue: venue.trim(),
+        volume: volume.trim(),
+        issue: issue.trim(),
+        pages: pages.trim(),
+        publisher: publisher.trim(),
+        doi: doi.trim(),
+        url: url.trim(),
+        projectId,
+        notes: notes.trim(),
+        tags: editing?.tags || [],
+        paperId: editing?.paperId || '',
+      },
+      editing?.id
+    );
+    setModalOpen(false);
+    setNotice(editing ? 'Reference updated.' : 'Reference saved locally.');
+  };
+
+  const submitImport = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setErrorMsg('');
+    setImporting(true);
+    try {
+      const res = await apiRequest<{ importedCount: number }>('/api/import/references', {
+        method: 'POST',
+        body: JSON.stringify({
+          format: importFormat,
+          content: importText,
+          projectId: projects[0]?.id || '',
+          alsoAddToLibrary: alsoLibrary,
+        }),
+      });
+      await onRefreshWorkspace();
+      setImportOpen(false);
+      setImportText('');
+      setNotice(`Imported ${res.importedCount} ${importFormat.toUpperCase()} record(s). Marked locally as unverified offline.`);
+    } catch (err) {
+      setErrorMsg(err instanceof Error ? err.message : 'Import failed.');
+    } finally {
+      setImporting(false);
+    }
+  };
+
+  const copyText = async (text: string) => {
+    try {
+      await navigator.clipboard.writeText(text);
+      setNotice('Citation copied to clipboard.');
+    } catch {
+      setErrorMsg('Clipboard access is unavailable. Select the text manually to copy.');
+    }
+  };
+
+  return (
+    <div className="space-y-6">
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+        <div>
+          <h1 className="heading-4 text-[var(--text-primary)]">Reference manager</h1>
+          <p className="body-6 text-[var(--text-secondary)] mt-1">
+            Format citations, detect local duplicates, and import BibTeX or RIS files.
+          </p>
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
+          <Button variant="secondary" size="sm" onClick={() => { setErrorMsg(''); setImportOpen(true); }}>
+            <UploadSimple size={16} weight="regular" />
+            <span>Import BibTeX or RIS</span>
+          </Button>
+          <Button variant="primary" size="sm" onClick={openNew}>
+            <Plus size={16} weight="regular" />
