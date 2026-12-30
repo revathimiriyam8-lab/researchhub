@@ -348,3 +348,91 @@ export function SettingsModule({
         <div className="space-y-6">
           <Surface className="p-6">
             <h2 className="heading-6 text-[var(--text-primary)] mb-4">Preferences</h2>
+            <form onSubmit={savePrefs} className="space-y-4">
+              <div>
+                <FieldLabel htmlFor="set-cite">Default citation style</FieldLabel>
+                <Select id="set-cite" value={citationStyle} onChange={(e) => setCitationStyle(e.target.value as CitationStyle)}>
+                  <option value="apa">APA</option>
+                  <option value="mla">MLA</option>
+                  <option value="chicago">Chicago</option>
+                  <option value="ieee">IEEE</option>
+                  <option value="harvard">Harvard</option>
+                  <option value="bibtex">BibTeX</option>
+                </Select>
+              </div>
+              <div>
+                <FieldLabel htmlFor="set-theme">Workspace theme</FieldLabel>
+                <Select id="set-theme" value={theme} onChange={(e) => setTheme(e.target.value as ThemeMode)}>
+                  <option value="light">Warm paper (light)</option>
+                  <option value="dark">Charcoal study (dark)</option>
+                </Select>
+              </div>
+              <label className="flex items-center gap-2 body-6 text-[var(--text-primary)] cursor-pointer">
+                <input type="checkbox" checked={autoBackup} onChange={(e) => setAutoBackup(e.target.checked)} />
+                <span>Create local snapshot automatically on JSON export</span>
+              </label>
+              <Button type="submit" variant="primary" size="sm">Save preferences</Button>
+            </form>
+          </Surface>
+
+          <Surface className="p-6">
+            <h2 className="heading-6 text-[var(--text-primary)] mb-4">Change password</h2>
+            <form onSubmit={changePassword} className="space-y-3">
+              <div>
+                <FieldLabel htmlFor="set-cur-pw">Current password</FieldLabel>
+                <Input id="set-cur-pw" type="password" value={currentPassword} onChange={(e) => setCurrentPassword(e.target.value)} />
+              </div>
+              <div>
+                <FieldLabel htmlFor="set-new-pw">New password (minimum 8 characters)</FieldLabel>
+                <Input id="set-new-pw" type="password" value={newPassword} onChange={(e) => setNewPassword(e.target.value)} />
+              </div>
+              <Button type="submit" variant="secondary" size="sm">Update password</Button>
+            </form>
+          </Surface>
+        </div>
+      </div>
+
+      <Surface className="p-6 space-y-4">
+        <div className="flex items-center justify-between gap-4">
+          <div>
+            <h2 className="heading-6 text-[var(--text-primary)]">Local JSON backups</h2>
+            <p className="caption-2 text-[var(--text-secondary)]">
+              Up to 12 timestamped snapshots are retained in local storage.
+            </p>
+          </div>
+          <Button
+            variant="secondary"
+            size="sm"
+            onClick={async () => {
+              await onCreateBackup();
+              setNotice('Backup snapshot saved locally.');
+            }}
+          >
+            Create snapshot
+          </Button>
+        </div>
+        {backups.length === 0 ? (
+          <p className="body-6 text-[var(--text-secondary)]">No snapshots created yet.</p>
+        ) : (
+          <div className="divide-y divide-[var(--border-subtle)]">
+            {backups.map((b) => (
+              <div key={b.id} className="py-3 flex items-center justify-between gap-4">
+                <div>
+                  <p className="font-mono-data text-xs text-[var(--text-primary)]">{b.filename}</p>
+                  <MetaRow items={[new Date(b.createdAt).toLocaleString(), `${Math.max(1, Math.round(b.size / 1024))} KB`]} />
+                </div>
+                <Button
+                  variant="secondary"
+                  size="xsm"
+                  onClick={() => downloadExportFile(`/api/backups/${encodeURIComponent(b.filename)}`, b.filename)}
+                >
+                  Download
+                </Button>
+              </div>
+            ))}
+          </div>
+        )}
+      </Surface>
+    </div>
+  );
+}
