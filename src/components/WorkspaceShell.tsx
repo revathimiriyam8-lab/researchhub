@@ -439,3 +439,77 @@ export function WorkspaceShell({
               onDelete={(id) => crudDelete('experiments', id)}
               onRefreshWorkspace={refreshWorkspace}
             />
+          ) : activeModule === 'tasks' ? (
+            <TasksModule
+              tasks={workspace.tasks}
+              projects={workspace.projects}
+              onSave={(data, id) => crudSave('tasks', data, id)}
+              onDelete={(id) => crudDelete('tasks', id)}
+            />
+          ) : activeModule === 'data' ? (
+            <DataWorkspaceModule
+              datasets={workspace.datasets}
+              projects={workspace.projects}
+              onRefreshWorkspace={refreshWorkspace}
+            />
+          ) : activeModule === 'writing' ? (
+            <WritingWorkspaceModule
+              sections={workspace.writingSections}
+              projects={workspace.projects}
+              references={workspace.references}
+              onSave={(data, id) => crudSave('writing', data, id)}
+              onDelete={(id) => crudDelete('writing', id)}
+            />
+          ) : activeModule === 'exports' ? (
+            <ExportCenterModule workspace={workspace} onCreateBackup={handleCreateBackup} />
+          ) : (
+            <SettingsModule
+              user={workspace.user}
+              settings={workspace.settings}
+              backups={workspace.backups}
+              onUpdateProfile={handleUpdateProfile}
+              onUpdatePreferences={handleUpdatePreferences}
+              onCreateBackup={handleCreateBackup}
+            />
+          )}
+        </main>
+      </div>
+
+      {/* Global full-text search modal */}
+      <Modal open={searchOpen} title="Search your research archive" onClose={() => setSearchOpen(false)} wide>
+        <div className="space-y-4">
+          <Input
+            type="search"
+            autoFocus
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            placeholder="Search across titles, abstracts, notes, citations, experiments, and drafts"
+          />
+          {searching ? (
+            <p className="caption-2 text-[var(--text-tertiary)]">Searching local JSON records...</p>
+          ) : searchQuery.trim() && searchResults.length === 0 ? (
+            <p className="body-6 text-[var(--text-secondary)]">No matching records found.</p>
+          ) : (
+            <div className="divide-y divide-[var(--border-subtle)] max-h-96 overflow-y-auto">
+              {searchResults.map((hit) => (
+                <button
+                  key={`${hit.module}-${hit.id}`}
+                  type="button"
+                  onClick={() => {
+                    setActiveModule(hit.module as ModuleKey);
+                    setSearchOpen(false);
+                  }}
+                  className="w-full text-left py-3 px-2 rounded-lg hover:bg-[var(--surface-primary-hover)] cursor-pointer motion-surface"
+                >
+                  <p className="title-4 text-[var(--text-primary)]">{hit.title}</p>
+                  <p className="caption-2 text-[var(--text-secondary)] line-clamp-2 mt-0.5">{hit.snippet}</p>
+                  <MetaRow items={[hit.meta]} className="mt-1" />
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
+      </Modal>
+    </div>
+  );
+}
