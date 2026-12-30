@@ -227,3 +227,80 @@ export function LiteratureReviewModule({
           <div>
             <FieldLabel htmlFor="rev-title" required>Section title</FieldLabel>
             <Input id="rev-title" value={title} onChange={(e) => setTitle(e.target.value)} />
+          </div>
+          <div>
+            <FieldLabel htmlFor="rev-theme">Theme label</FieldLabel>
+            <Input id="rev-theme" value={theme} onChange={(e) => setTheme(e.target.value)} />
+          </div>
+          <div>
+            <FieldLabel htmlFor="rev-synth">Synthesis narrative</FieldLabel>
+            <TextArea id="rev-synth" rows={4} value={synthesis} onChange={(e) => setSynthesis(e.target.value)} />
+          </div>
+          <div className="flex justify-end gap-2">
+            <Button variant="secondary" size="sm" onClick={() => setModalOpen(false)}>Cancel</Button>
+            <Button type="submit" variant="primary" size="sm">Save section</Button>
+          </div>
+        </form>
+      </Modal>
+    </div>
+  );
+}
+
+export function QuestionsModule({
+  questions,
+  projects,
+  onSave,
+  onDelete,
+}: {
+  questions: ResearchQuestion[];
+  projects: Project[];
+  onSave: (data: Partial<ResearchQuestion>, id?: string) => Promise<void>;
+  onDelete: (id: string) => Promise<void>;
+}) {
+  const [kindFilter, setKindFilter] = useState<'all' | ResearchQuestion['kind']>('all');
+  const [modalOpen, setModalOpen] = useState(false);
+  const [kind, setKind] = useState<ResearchQuestion['kind']>('question');
+  const [statement, setStatement] = useState('');
+  const [rationale, setRationale] = useState('');
+  const [status, setStatus] = useState<ResearchQuestion['status']>('open');
+  const [projectId, setProjectId] = useState('');
+
+  const filtered = questions.filter((q) => kindFilter === 'all' || q.kind === kindFilter);
+
+  const submit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!statement.trim()) return;
+    await onSave({
+      kind,
+      statement: statement.trim(),
+      rationale: rationale.trim(),
+      status,
+      projectId,
+      linkedPaperIds: [],
+    });
+    setStatement('');
+    setRationale('');
+    setModalOpen(false);
+  };
+
+  return (
+    <div className="space-y-6">
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+        <div>
+          <h1 className="heading-4 text-[var(--text-primary)]">Research questions</h1>
+          <p className="body-6 text-[var(--text-secondary)] mt-1">
+            Track open questions, testable hypotheses, objectives, and foundational assumptions.
+          </p>
+        </div>
+        <Button variant="primary" size="sm" onClick={() => { setProjectId(projects[0]?.id || ''); setModalOpen(true); }}>
+          <Plus size={16} weight="regular" />
+          <span>Add entry</span>
+        </Button>
+      </div>
+
+      <div className="flex flex-wrap items-center gap-1 p-1 rounded-lg bg-[var(--surface-secondary)] border border-[var(--border-subtle)] w-fit">
+        {(['all', 'question', 'hypothesis', 'objective', 'assumption'] as const).map((k) => (
+          <button
+            key={k}
+            type="button"
+            onClick={() => setKindFilter(k)}
