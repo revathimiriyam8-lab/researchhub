@@ -79,3 +79,84 @@ export function LibraryModule({
     setAbstract('');
     setKeywordsText('');
     setProjectId(projects[0]?.id || '');
+    setError('');
+    setModalOpen(true);
+  };
+
+  const openEdit = (p: Paper) => {
+    setEditing(p);
+    setTitle(p.title);
+    setAuthorsText(p.authors.join(', '));
+    setYear(p.year);
+    setPublicationDate(p.publicationDate);
+    setVenue(p.venue);
+    setDoi(p.doi);
+    setUrl(p.url);
+    setAbstract(p.abstract);
+    setKeywordsText(p.keywords.join(', '));
+    setProjectId(p.projectId);
+    setError('');
+    setModalOpen(true);
+  };
+
+  const submit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!title.trim()) {
+      setError('Enter the paper title.');
+      return;
+    }
+    await onSave(
+      {
+        title: title.trim(),
+        authors: authorsText
+          .split(/[;,]/)
+          .map((a) => a.trim())
+          .filter(Boolean),
+        year: year.trim(),
+        publicationDate,
+        venue: venue.trim(),
+        doi: doi.trim(),
+        url: url.trim(),
+        abstract: abstract.trim(),
+        keywords: keywordsText
+          .split(',')
+          .map((k) => k.trim())
+          .filter(Boolean),
+        projectId,
+        verificationNote: editing?.verificationNote || 'Entered locally. Not externally verified.',
+      },
+      editing?.id
+    );
+    setModalOpen(false);
+    setNotice(editing ? 'Paper record updated.' : 'Paper added to local library.');
+  };
+
+  return (
+    <div className="space-y-6">
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+        <div>
+          <h1 className="heading-4 text-[var(--text-primary)]">Literature library</h1>
+          <p className="body-6 text-[var(--text-secondary)] mt-1">
+            Catalog titles, authors, publication dates, abstracts, and keywords locally.
+          </p>
+        </div>
+        <Button variant="primary" size="sm" onClick={openNew}>
+          <Plus size={16} weight="regular" />
+          <span>Add paper</span>
+        </Button>
+      </div>
+
+      {notice ? <NoticeBanner tone="success" message={notice} onDismiss={() => setNotice('')} /> : null}
+
+      <div className="flex flex-col sm:flex-row gap-3">
+        <div className="flex-1">
+          <Input
+            type="search"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder="Search titles, authors, abstracts, or keywords"
+          />
+        </div>
+        <div className="sm:w-56">
+          <Select value={projectFilter} onChange={(e) => setProjectFilter(e.target.value)}>
+            <option value="all">All projects</option>
