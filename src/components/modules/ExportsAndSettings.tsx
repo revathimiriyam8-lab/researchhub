@@ -173,3 +173,91 @@ export function ExportCenterModule({
           </div>
 
           {reportView === 'project' ? (
+            <div className="space-y-6">
+              {workspace.projects.length === 0 ? (
+                <p className="body-6 text-[var(--text-secondary)]">No projects stored yet.</p>
+              ) : (
+                workspace.projects.map((p) => (
+                  <div key={p.id} className="space-y-2 pb-4 border-b border-[var(--border-subtle)]">
+                    <h3 className="title-1 text-[var(--text-primary)]">{p.title}</h3>
+                    <MetaRow items={[p.topic, p.status, p.deadline ? `Deadline ${p.deadline}` : 'No deadline']} />
+                    <p className="body-6 text-[var(--text-secondary)]">{p.description}</p>
+                    {p.objectives.length > 0 ? (
+                      <ul className="list-disc pl-5 body-6 text-[var(--text-primary)]">
+                        {p.objectives.map((o, i) => <li key={i}>{o}</li>)}
+                      </ul>
+                    ) : null}
+                  </div>
+                ))
+              )}
+            </div>
+          ) : reportView === 'bibliography' ? (
+            <div className="space-y-4">
+              {workspace.references.length === 0 ? (
+                <p className="body-6 text-[var(--text-secondary)]">No references saved yet.</p>
+              ) : (
+                workspace.references.map((r) => (
+                  <p key={r.id} className={`${bibStyle === 'bibtex' ? 'font-mono-data text-xs whitespace-pre-wrap' : 'body-6'} text-[var(--text-primary)]`}>
+                    {formatCitation(r, bibStyle)}
+                  </p>
+                ))
+              )}
+            </div>
+          ) : (
+            <div className="space-y-6">
+              {workspace.readingItems.length === 0 ? (
+                <p className="body-6 text-[var(--text-secondary)]">No reading summaries stored yet.</p>
+              ) : (
+                workspace.readingItems.map((item) => {
+                  const paper = workspace.papers.find((p) => p.id === item.paperId);
+                  return (
+                    <div key={item.id} className="space-y-2 pb-4 border-b border-[var(--border-subtle)]">
+                      <h3 className="title-2 text-[var(--text-primary)]">{paper?.title || item.listName}</h3>
+                      <MetaRow items={[item.status.replace('_', ' '), `${item.progress}%`]} />
+                      <p className="body-6 text-[var(--text-primary)]">{item.summary || 'No summary recorded.'}</p>
+                      {item.annotations.map((ann) => (
+                        <div key={ann.id} className="pl-4 caption-2 text-[var(--text-secondary)]">
+                          <span>{ann.pageOrSection}: </span>
+                          <span>{ann.quote} {ann.comment}</span>
+                        </div>
+                      ))}
+                    </div>
+                  );
+                })
+              )}
+            </div>
+          )}
+        </Surface>
+      ) : null}
+    </div>
+  );
+}
+
+export function SettingsModule({
+  user,
+  settings,
+  backups,
+  onUpdateProfile,
+  onUpdatePreferences,
+  onCreateBackup,
+}: {
+  user: UserProfile;
+  settings: UserSettings;
+  backups: WorkspacePayload['backups'];
+  onUpdateProfile: (profile: Partial<UserProfile>) => Promise<void>;
+  onUpdatePreferences: (prefs: Partial<UserSettings>) => Promise<void>;
+  onCreateBackup: () => Promise<void>;
+}) {
+  const [name, setName] = useState(user.name);
+  const [institution, setInstitution] = useState(user.institution);
+  const [discipline, setDiscipline] = useState(user.discipline);
+  const [bio, setBio] = useState(user.bio);
+  const [citationStyle, setCitationStyle] = useState<CitationStyle>(settings.citationStyle);
+  const [theme, setTheme] = useState<ThemeMode>(settings.theme);
+  const [autoBackup, setAutoBackup] = useState(settings.autoBackupOnExport);
+
+  const [currentPassword, setCurrentPassword] = useState('');
+  const [newPassword, setNewPassword] = useState('');
+  const [notice, setNotice] = useState('');
+  const [errorMsg, setErrorMsg] = useState('');
+
