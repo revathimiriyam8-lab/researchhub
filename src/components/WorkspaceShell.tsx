@@ -145,3 +145,77 @@ export function WorkspaceShell({
     setToastError('');
     try {
       if (id) {
+        await apiRequest(`/api/${slug}/${id}`, {
+          method: 'PUT',
+          body: JSON.stringify(data),
+        });
+      } else {
+        await apiRequest(`/api/${slug}`, {
+          method: 'POST',
+          body: JSON.stringify(data),
+        });
+      }
+      await refreshWorkspace();
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : 'Unable to save record.';
+      setToastError(msg);
+      throw err;
+    }
+  };
+
+  const crudDelete = async (slug: string, id: string) => {
+    setToastError('');
+    try {
+      await apiRequest(`/api/${slug}/${id}`, { method: 'DELETE' });
+      await refreshWorkspace();
+    } catch (err) {
+      setToastError(err instanceof Error ? err.message : 'Unable to delete record.');
+    }
+  };
+
+  const handleLoadTemplates = async () => {
+    setLoadingTemplates(true);
+    setToastError('');
+    try {
+      const res = await apiRequest<{ workspace: WorkspacePayload }>('/api/templates/load', {
+        method: 'POST',
+      });
+      onUpdateWorkspace(res.workspace);
+    } catch (err) {
+      setToastError(err instanceof Error ? err.message : 'Unable to load starter templates.');
+    } finally {
+      setLoadingTemplates(false);
+    }
+  };
+
+  const handleAddToReading = async (paper: Paper) => {
+    await crudSave('reading', {
+      paperId: paper.id,
+      projectId: paper.projectId,
+      listName: 'Literature Queue',
+      status: 'unread',
+      progress: 0,
+      summary: '',
+      keyTakeaways: [],
+      annotations: [],
+      priority: 'medium',
+    });
+  };
+
+  const handleCreateBackup = async () => {
+    await apiRequest('/api/backups', { method: 'POST' });
+    await refreshWorkspace();
+  };
+
+  const handleUpdateProfile = async (profile: Partial<UserProfile>) => {
+    await apiRequest('/api/settings/profile', {
+      method: 'PUT',
+      body: JSON.stringify(profile),
+    });
+    await refreshWorkspace();
+  };
+
+  const handleUpdatePreferences = async (prefs: Partial<UserSettings>) => {
+    await apiRequest('/api/settings/preferences', {
+      method: 'PUT',
+      body: JSON.stringify({
