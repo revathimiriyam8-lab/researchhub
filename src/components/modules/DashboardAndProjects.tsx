@@ -342,3 +342,71 @@ export function ProjectsModule({
           {statuses.map((st) => (
             <button
               key={st}
+              type="button"
+              onClick={() => setFilter(st)}
+              className={`button-xsm px-3 py-1.5 rounded-md cursor-pointer capitalize motion-surface ${
+                filter === st
+                  ? 'bg-[var(--surface-primary)] text-[var(--text-primary)] border border-[var(--border-primary)]'
+                  : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+              }`}
+            >
+              {st}
+            </button>
+          ))}
+        </div>
+        <div className="w-full md:w-64">
+          <Input
+            type="search"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder="Filter projects"
+          />
+        </div>
+      </div>
+
+      {filtered.length === 0 ? (
+        <EmptyState
+          title={projects.length === 0 ? 'No research projects yet' : 'No matching projects'}
+          description={
+            projects.length === 0
+              ? 'Create a project to group papers, notes, experiments, tasks, and writing drafts.'
+              : 'Adjust your search term or status filter to view saved projects.'
+          }
+          actionLabel={projects.length === 0 ? 'Create project' : undefined}
+          onAction={projects.length === 0 ? openNew : undefined}
+        />
+      ) : (
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          {filtered.map((p) => (
+            <Surface key={p.id} className="p-6 flex flex-col justify-between gap-4">
+              <div>
+                <div className="flex items-start justify-between gap-3">
+                  <div>
+                    <h2 className="heading-6 text-[var(--text-primary)]">{p.title}</h2>
+                    <MetaRow
+                      items={[
+                        p.topic || 'General inquiry',
+                        p.status,
+                        p.deadline ? `Deadline ${p.deadline}` : 'No deadline',
+                      ]}
+                      className="mt-1"
+                    />
+                  </div>
+                  <div className="flex items-center gap-1 shrink-0">
+                    <button
+                      type="button"
+                      onClick={() => openEdit(p)}
+                      aria-label={`Edit ${p.title}`}
+                      className="p-2 rounded-lg text-[var(--text-secondary)] hover:bg-[var(--surface-primary-hover)] hover:text-[var(--text-primary)] cursor-pointer"
+                    >
+                      <PencilSimple size={16} weight="regular" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => onDelete(p.id)}
+                      aria-label={`Delete ${p.title}`}
+                      className="p-2 rounded-lg text-[var(--text-secondary)] hover:bg-[var(--surface-error-subtle)] hover:text-[var(--text-error)] cursor-pointer"
+                    >
+                      <Trash size={16} weight="regular" />
+                    </button>
+                  </div>
